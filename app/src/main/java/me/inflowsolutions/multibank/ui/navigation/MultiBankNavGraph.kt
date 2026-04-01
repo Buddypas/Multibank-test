@@ -8,11 +8,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import me.inflowsolutions.multibank.ui.screen.DetailScreen
-import me.inflowsolutions.multibank.ui.screen.ListScreen
+import me.inflowsolutions.multibank.ui.screen.FeedScreen
 
 sealed interface Route {
     @Serializable
-    data object List : Route
+    data object Feed : Route
 
     @Serializable
     data class Detail(val symbol: String) : Route
@@ -22,11 +22,11 @@ sealed interface Route {
 fun MultiBankNavGraph(navController: NavHostController, modifier: Modifier = Modifier) {
     NavHost(
         navController = navController,
-        startDestination = Route.List,
+        startDestination = Route.Feed,
         modifier = modifier
     ) {
-        composable<Route.List> {
-            ListScreen(
+        composable<Route.Feed> {
+            FeedScreen(
                 onSymbolClick = { itemId ->
                     navController.navigate(Route.Detail(itemId))
                 },

@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ListScreen(onSymbolClick: (String) -> Unit) {
+fun FeedScreen(onSymbolClick: (String) -> Unit) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("MultiBank") }) }
     ) { innerPadding ->
