@@ -1,6 +1,6 @@
 package me.inflowsolutions.multibank.data
 
-import me.inflowsolutions.multibank.domain.Stock
+import me.inflowsolutions.multibank.domain.model.Stock
 import me.inflowsolutions.multibank.domain.StockRepository
 
 class StockRepositoryImpl : StockRepository {
