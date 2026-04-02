@@ -1,4 +1,4 @@
-package me.inflowsolutions.multibank.ui.screen.feed
+package me.inflowsolutions.multibank.ui.screens.feed
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

@@ -1,4 +1,4 @@
-package me.inflowsolutions.multibank.ui.screen.detail
+package me.inflowsolutions.multibank.ui.screens.detail
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api

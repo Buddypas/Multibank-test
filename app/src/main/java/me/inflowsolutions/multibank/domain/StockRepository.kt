@@ -1,7 +1,8 @@
 package me.inflowsolutions.multibank.domain
 
+import kotlinx.coroutines.flow.Flow
 import me.inflowsolutions.multibank.domain.model.Stock
 
 interface StockRepository {
-    fun getStocks(): List<Stock>
+    fun observeStocks(): Flow<List<Stock>>
 }

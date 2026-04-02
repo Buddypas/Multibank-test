@@ -1,12 +1,14 @@
 package me.inflowsolutions.multibank.data
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import me.inflowsolutions.multibank.domain.model.Stock
 import me.inflowsolutions.multibank.domain.StockRepository
 import javax.inject.Inject
 
 class StockRepositoryImpl @Inject constructor() : StockRepository {
-    override fun getStocks(): List<Stock> {
-        return AllStocks
+    override fun observeStocks(): Flow<List<Stock>> {
+        return flowOf(AllStocks)
     }
 
     private companion object {
