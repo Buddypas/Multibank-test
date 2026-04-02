@@ -2,8 +2,9 @@ package me.inflowsolutions.multibank.data
 
 import me.inflowsolutions.multibank.domain.model.Stock
 import me.inflowsolutions.multibank.domain.StockRepository
+import javax.inject.Inject
 
-class StockRepositoryImpl : StockRepository {
+class StockRepositoryImpl @Inject constructor() : StockRepository {
     override fun getStocks(): List<Stock> {
         return AllStocks
     }
