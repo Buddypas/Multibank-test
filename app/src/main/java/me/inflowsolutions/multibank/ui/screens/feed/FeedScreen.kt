@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -81,8 +82,7 @@ private fun FeedTopBar() {
         Text(
             text = "MultiBank",
             color = Color.White,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge,
         )
     }
 }
@@ -111,11 +111,11 @@ private fun StockValueView(stock: StockUiModel) {
         Text(
             text = stock.formattedPrice,
             color = Color.White,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleSmall,
         )
 
         stock.changePercent?.let { changePercent ->
+            Spacer(Modifier.height(4.dp))
             val badgeBg = when {
                 stock.changeValue > 0 -> GreenBadgeBackground
                 stock.changeValue < 0 -> RedBadgeBackground
@@ -138,8 +138,7 @@ private fun StockValueView(stock: StockUiModel) {
                     Text(
                         text = changePercent,
                         color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.labelMedium,
                     )
                 }
             }
@@ -159,13 +158,12 @@ private fun StockTitleView(stock: StockUiModel, modifier: Modifier = Modifier) {
             Text(
                 text = stock.symbol,
                 color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 text = stock.name,
                 color = TextSecondary,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }
