@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import me.inflowsolutions.multibank.domain.StockRepository
-import me.inflowsolutions.multibank.shared.mvi.MviViewModel
+import me.inflowsolutions.multibank.mvi.MviViewModel
 import me.inflowsolutions.multibank.ui.common.StockUiMapper
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiEffect
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiEvent
@@ -18,7 +18,6 @@ class FeedViewModel @Inject constructor(
     stockRepository: StockRepository,
     private val uiMapper: StockUiMapper,
 ) : MviViewModel<UiState, UiEvent, UiEffect>(UiState()) {
-
     init {
         stockRepository.observeStocks()
             .map { stocks ->

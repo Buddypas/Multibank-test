@@ -1,4 +1,4 @@
-package me.inflowsolutions.multibank.shared.mvi
+package me.inflowsolutions.multibank.mvi
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.channels.Channel
