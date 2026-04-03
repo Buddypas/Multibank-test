@@ -13,7 +13,6 @@ import me.inflowsolutions.multibank.ui.theme.MultiBankTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             MultiBankTheme {
                 val navController = rememberNavController()
