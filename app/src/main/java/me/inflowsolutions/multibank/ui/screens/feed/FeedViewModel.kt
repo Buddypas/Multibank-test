@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.onEach
 import me.inflowsolutions.multibank.domain.StockRepository
 import me.inflowsolutions.multibank.shared.mvi.MviViewModel
 import me.inflowsolutions.multibank.ui.common.StockUiMapper
-import me.inflowsolutions.multibank.ui.model.StockUiModel
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiEffect
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiEvent
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiState
@@ -23,12 +22,12 @@ class FeedViewModel @Inject constructor(
     init {
         stockRepository.observeStocks()
             .map { stocks ->
-                stocks.map { uiMapper(it) }
+                stocks.map { uiMapper(it) }.sortedByDescending { it.formattedPrice }
             }.onEach {
-                updateState { copy(stocks = it) }
+                updateState { copy(stocks = it, isLoading = false) }
             }.launchIn(viewModelScope)
     }
 
-    override fun onEvent(event: UiEvent) {
+    override fun handleEvent(event: UiEvent) {
     }
 }
