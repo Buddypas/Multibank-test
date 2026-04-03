@@ -21,7 +21,9 @@ abstract class MviViewModel<State,Event, Effect>(
     protected val currentState: State
         get() = _state.value
 
-    protected abstract fun onEvent(event: Event)
+    fun emitEvent(event: Event) = handleEvent(event)
+
+    protected abstract fun handleEvent(event: Event)
 
     protected fun updateState(block: State.() -> State) {
         _state.update(block)
