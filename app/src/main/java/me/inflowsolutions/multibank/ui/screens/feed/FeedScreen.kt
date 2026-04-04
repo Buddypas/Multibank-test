@@ -33,12 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import me.inflowsolutions.multibank.ui.model.StockUiModel
-import me.inflowsolutions.multibank.ui.theme.DarkBackground
-import me.inflowsolutions.multibank.ui.theme.DarkCard
-import me.inflowsolutions.multibank.ui.theme.DarkSurface
 import me.inflowsolutions.multibank.ui.theme.GreenBadgeBackground
 import me.inflowsolutions.multibank.ui.theme.RedBadgeBackground
-import me.inflowsolutions.multibank.ui.theme.TextSecondary
 
 @Composable
 fun FeedScreen(
@@ -49,7 +45,7 @@ fun FeedScreen(
 
     Scaffold(
         topBar = { FeedTopBar() },
-        containerColor = DarkBackground,
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         LazyColumn(
             contentPadding = innerPadding,
@@ -61,7 +57,7 @@ fun FeedScreen(
                     onClick = { onSymbolClick(stock.symbol) },
                 )
                 HorizontalDivider(
-                    color = Color(0xFF333333),
+                    color = MaterialTheme.colorScheme.outlineVariant,
                     thickness = 0.5.dp,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
@@ -75,13 +71,13 @@ private fun FeedTopBar() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(DarkSurface)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = "MultiBank",
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleLarge,
         )
     }
@@ -110,7 +106,7 @@ private fun StockValueView(stock: StockUiModel) {
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Center) {
         Text(
             text = stock.formattedPrice,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.titleSmall,
         )
 
@@ -119,7 +115,7 @@ private fun StockValueView(stock: StockUiModel) {
             val badgeBg = when {
                 stock.changeValue > 0 -> GreenBadgeBackground
                 stock.changeValue < 0 -> RedBadgeBackground
-                else -> DarkCard
+                else -> MaterialTheme.colorScheme.surfaceVariant
             }
 
             Surface(
@@ -157,12 +153,12 @@ private fun StockTitleView(stock: StockUiModel, modifier: Modifier = Modifier) {
         Column {
             Text(
                 text = stock.symbol,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 text = stock.name,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
         }
