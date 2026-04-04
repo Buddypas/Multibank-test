@@ -44,6 +44,7 @@ android {
 
 dependencies {
     implementation(project(":shared:mvi"))
+    implementation(project(":shared:network"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

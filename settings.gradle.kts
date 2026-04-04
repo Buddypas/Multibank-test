@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "MultiBank"
 include(":app")
 include(":shared:mvi")
+include(":shared:network")
