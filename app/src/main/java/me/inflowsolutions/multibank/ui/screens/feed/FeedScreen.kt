@@ -13,15 +13,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,7 +48,12 @@ fun FeedScreen(
     val state by viewModel.state.collectAsState()
 
     Scaffold(
-        topBar = { FeedTopBar() },
+        topBar = {
+            FeedTopBar(
+                isConnected = state.isConnected,
+                onToggle = { viewModel.emitEvent(FeedContract.UiEvent.ToggleConnect) },
+            )
+        },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         LazyColumn(
@@ -67,7 +76,7 @@ fun FeedScreen(
 }
 
 @Composable
-private fun FeedTopBar() {
+private fun FeedTopBar(isConnected: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -79,7 +88,19 @@ private fun FeedTopBar() {
             text = "MultiBank",
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f),
         )
+        val text = if (isConnected) "Stop" else "Start"
+        val bgColor = if(isConnected) RedBadgeBackground else GreenBadgeBackground
+
+        OutlinedButton(
+            onClick = onToggle,
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = bgColor),
+            modifier = Modifier.widthIn(min = 88.dp),
+        ) {
+            // TODO: Accessibility
+            Text(text = text, color = Color.White, style = MaterialTheme.typography.labelLarge) // TODO: Theme color
+        }
     }
 }
 

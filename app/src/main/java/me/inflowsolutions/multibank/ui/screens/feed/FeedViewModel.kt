@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FeedViewModel @Inject constructor(
-    stockRepository: StockRepository,
+    private val stockRepository: StockRepository,
     private val uiMapper: StockUiMapper,
 ) : MviViewModel<UiState, UiEvent, UiEffect>(UiState()) {
     init {
@@ -28,5 +28,16 @@ class FeedViewModel @Inject constructor(
     }
 
     override fun handleEvent(event: UiEvent) {
+        when(event) {
+            UiEvent.ToggleConnect -> {
+                if(state.value.isConnected) {
+                    stockRepository.stopObservingStocks()
+                    updateState { copy(isConnected = false) }
+                } else {
+                    stockRepository.startObservingStocks()
+                    updateState { copy(isConnected = true) }
+                }
+            }
+        }
     }
 }

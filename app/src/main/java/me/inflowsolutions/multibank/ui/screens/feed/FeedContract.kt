@@ -6,9 +6,12 @@ object FeedContract {
     data class UiState(
         val stocks: List<StockUiModel> = emptyList(),
         val isLoading: Boolean = true,
+        val isConnected: Boolean = false,
     )
 
-    sealed interface UiEvent
+    sealed interface UiEvent {
+        data object ToggleConnect: UiEvent
+    }
 
     sealed interface UiEffect
 }

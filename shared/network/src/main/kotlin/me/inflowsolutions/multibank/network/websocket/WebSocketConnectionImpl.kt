@@ -72,6 +72,7 @@ class WebSocketConnectionImpl @Inject constructor(
             val disconnectReason =
                 if (exception == null) DisconnectReason.Manual else DisconnectReason.Error(exception)
             connectionState.value = WebSocketState.Disconnected(disconnectReason)
+            Timber.d("WSConnection: disconnected - reason $disconnectReason")
         }
     }
 
