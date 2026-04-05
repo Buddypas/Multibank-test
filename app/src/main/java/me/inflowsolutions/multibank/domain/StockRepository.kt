@@ -5,4 +5,6 @@ import me.inflowsolutions.multibank.domain.model.Stock
 
 interface StockRepository {
     fun observeStocks(): Flow<List<Stock>>
+    fun startObservingStocks()
+    fun stopObservingStocks()
 }

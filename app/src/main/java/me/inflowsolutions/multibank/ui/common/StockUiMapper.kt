@@ -8,15 +8,21 @@ import kotlin.math.abs
 
 class StockUiMapper @Inject constructor() {
     operator fun invoke(stock: Stock): StockUiModel {
-        val changeValue = stock.price - stock.previousPrice
-        val formattedChangePercent = getPercentChange(stock.previousPrice, changeValue)
+        val previousPrice = stock.previousPrice
+
+        val (changeValue, formattedChangePercent) = previousPrice?.let {
+            val change = (stock.latestPrice - it)
+            val percent = getPercentChange(it, change)
+            change to percent
+        } ?: (0.0 to null)
+
         val iconColor = IconColors[abs(stock.symbol.hashCode()) % IconColors.size]
 
         // TODO: Add better price formatting
         return StockUiModel(
             symbol = stock.symbol,
             name = stock.name,
-            formattedPrice = "$%.2f".format(stock.price),
+            formattedPrice = "$%.2f".format(stock.latestPrice),
             changeValue = changeValue,
             changePercent = formattedChangePercent,
             iconColor = iconColor,

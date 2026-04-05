@@ -1,7 +1,5 @@
 package me.inflowsolutions.multibank.network.di
 
-import androidx.lifecycle.ProcessLifecycleOwner
-import androidx.lifecycle.lifecycleScope
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -9,6 +7,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import me.inflowsolutions.multibank.network.BuildConfig
 import me.inflowsolutions.multibank.network.HttpClientFactory
 import me.inflowsolutions.multibank.network.websocket.WebSocketConnection
@@ -25,11 +25,12 @@ object NetworkModule {
         return HttpClientFactory.create(isDebug = BuildConfig.DEBUG)
     }
 
-    @Provides
+    // TODO: Move to coroutine module
     @Singleton
-    @WebSocketScope
-    fun provideWebSocketScope(): CoroutineScope {
-        return ProcessLifecycleOwner.get().lifecycleScope
+    @Provides
+    @AppScope
+    fun provideAppScope(): CoroutineScope {
+        return CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }
 

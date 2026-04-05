@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import me.inflowsolutions.multibank.network.di.WebSocketScope
+import me.inflowsolutions.multibank.network.di.AppScope
 import me.inflowsolutions.multibank.network.websocket.WebSocketState.DisconnectReason
 import timber.log.Timber
 import javax.inject.Inject
@@ -22,7 +22,7 @@ import javax.inject.Inject
 // TODO: Network observation if time allows
 class WebSocketConnectionImpl @Inject constructor(
     private val httpClient: HttpClient,
-    @WebSocketScope private val coroutineScope: CoroutineScope
+    @AppScope private val coroutineScope: CoroutineScope
 ) : WebSocketConnection {
     private var session: DefaultClientWebSocketSession? = null
     private val connectionState = MutableStateFlow<WebSocketState>(WebSocketState.Disconnected())
