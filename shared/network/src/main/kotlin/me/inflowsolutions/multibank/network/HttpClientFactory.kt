@@ -8,6 +8,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import timber.log.Timber
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -43,7 +44,7 @@ object HttpClientFactory {
             level = LogLevel.INFO
             logger = object : Logger {
                 override fun log(message: String) {
-                    println("Ktor: $message")
+                    Timber.tag("Ktor").d(message)
                 }
             }
         }
