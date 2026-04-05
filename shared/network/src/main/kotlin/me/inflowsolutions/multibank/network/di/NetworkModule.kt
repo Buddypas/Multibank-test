@@ -39,6 +39,7 @@ object NetworkModule {
 abstract class NetworkBindingModule {
 
     @Binds
+    @Singleton
     abstract fun bindWebSocketConnection(
         analyticsServiceImpl: WebSocketConnectionImpl
     ): WebSocketConnection

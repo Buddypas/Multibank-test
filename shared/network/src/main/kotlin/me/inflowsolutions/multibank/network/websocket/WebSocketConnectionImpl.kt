@@ -2,7 +2,7 @@ package me.inflowsolutions.multibank.network.websocket
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
-import io.ktor.client.plugins.websocket.webSocket
+import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
@@ -13,11 +13,17 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import me.inflowsolutions.multibank.network.di.AppScope
 import me.inflowsolutions.multibank.network.websocket.WebSocketState.DisconnectReason
 import timber.log.Timber
 import javax.inject.Inject
+import javax.inject.Singleton
 
 // TODO: Network observation if time allows
 class WebSocketConnectionImpl @Inject constructor(
@@ -25,6 +31,7 @@ class WebSocketConnectionImpl @Inject constructor(
     @AppScope private val coroutineScope: CoroutineScope
 ) : WebSocketConnection {
     private var session: DefaultClientWebSocketSession? = null
+
     private val connectionState = MutableStateFlow<WebSocketState>(WebSocketState.Disconnected())
     override val state: StateFlow<WebSocketState> = connectionState
 
@@ -34,23 +41,35 @@ class WebSocketConnectionImpl @Inject constructor(
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
 
-    override fun connect() {
+    init {
+        connectionState
+            .onEach {
+                Timber.i("0--> WSConnection: state - $it")
+            }.launchIn(coroutineScope)
+    }
+
+    override fun connect(onSuccess: suspend () -> Unit) {
         coroutineScope.launch {
             if (connectionState.value == WebSocketState.Connecting || connectionState.value == WebSocketState.Connected) {
                 return@launch
             }
             connectionState.value = WebSocketState.Connecting
-
             runCatching {
-                httpClient.webSocket(urlString = "wss://echo.websocket.org") {
-                    Timber.d("WSConnection: connected")
-                    session = this
-                    connectionState.value = WebSocketState.Connected
-                    handleIncomingMessages()
-                }
+                httpClient.webSocketSession("wss://echo.websocket.org")
+                    .also { session = it }
+                    .let { socket ->
+                        if (socket.isActive) {
+                            connectionState.value = WebSocketState.Connected
+                            handleIncomingMessages()
+                            onSuccess()
+                        } else {
+                            Timber.e("WSConnection: failed to connect: socket inactive")
+                            connectionState.value = WebSocketState.Disconnected()
+                        }
+                    }
             }.onFailure { ex ->
                 Timber.e("WSConnection: failed to connect: ${ex.stackTraceToString()}")
-                disconnect(ex)
+                connectionState.value = WebSocketState.Disconnected(DisconnectReason.Error(ex))
                 // TODO: Reconnect
             }
         }
@@ -69,10 +88,12 @@ class WebSocketConnectionImpl @Inject constructor(
             }
 
             session?.close(CloseReason(code = reasonCode, message = exception?.message.orEmpty()))
-            val disconnectReason =
-                if (exception == null) DisconnectReason.Manual else DisconnectReason.Error(exception)
+            val disconnectReason = if (exception == null) {
+                DisconnectReason.Manual
+            } else {
+                DisconnectReason.Error(exception)
+            }
             connectionState.value = WebSocketState.Disconnected(disconnectReason)
-            Timber.d("WSConnection: disconnected - reason $disconnectReason")
         }
     }
 
@@ -81,7 +102,7 @@ class WebSocketConnectionImpl @Inject constructor(
     }
 
     override fun sendRawMessage(message: String) {
-        if(!isConnected()) {
+        if (!isConnected()) {
             Timber.e("WSConnection: cannot send message when socket is not connected")
             return
         }
@@ -90,27 +111,30 @@ class WebSocketConnectionImpl @Inject constructor(
             session?.send(Frame.Text(message))
         }
     }
+    // TODO: Try catch
+    private fun handleIncomingMessages() {
+        session
+            ?.incoming
+            ?.receiveAsFlow()
+            ?.onEach { message ->
+                when (message) {
+                    is Frame.Close -> {
+                        Timber.e("WSConnection: closed by server - ${message.readReason()}}")
+                        session = null
+                        connectionState.value =
+                            WebSocketState.Disconnected(DisconnectReason.ServerClosed)
+                        // TODO: Check if reconnection needed
+                    }
 
-    private suspend fun DefaultClientWebSocketSession.handleIncomingMessages() {
-        for (message in incoming) {
-            when (message) {
-                is Frame.Close -> {
-                    Timber.e("WSConnection: closed by server - ${message.readReason()}}")
-                    session = null
-                    connectionState.value =
-                        WebSocketState.Disconnected(DisconnectReason.ServerClosed)
-                    // TODO: Check if reconnection needed
-                }
+                    is Frame.Text -> {
+                        Timber.d("WSConnection: server sent $message}")
+                        incomingMessageFlow.emit(message.readText())
+                    }
 
-                is Frame.Text -> {
-                    Timber.d("WSConnection: server sent $message}")
-                    incomingMessageFlow.emit(message.readText())
+                    else -> {
+                        Timber.d("WSConnection: incoming $message}")
+                    }
                 }
-
-                else -> {
-                    Timber.d("WSConnection: incoming $message}")
-                }
-            }
-        }
+            }?.launchIn(coroutineScope)
     }
 }

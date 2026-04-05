@@ -7,7 +7,7 @@ interface WebSocketConnection {
     val state: StateFlow<WebSocketState>
     val incomingMessageFlow: Flow<String>
 
-    fun connect()
+    fun connect(onSuccess: suspend () -> Unit)
     fun disconnect(exception: Throwable? = null)
     fun isConnected(): Boolean
     fun sendRawMessage(message: String)

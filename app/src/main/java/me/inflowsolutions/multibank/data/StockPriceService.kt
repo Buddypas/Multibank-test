@@ -1,0 +1,41 @@
+package me.inflowsolutions.multibank.data
+
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.serialization.json.Json
+import me.inflowsolutions.multibank.data.model.StockPriceUpdate
+import me.inflowsolutions.multibank.network.websocket.WebSocketConnection
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.random.Random
+
+@Singleton
+class StockPriceService @Inject constructor(
+    private val webSocketConnection: WebSocketConnection,
+) {
+    private var isRunning = false
+
+    suspend fun start() {
+        if(isRunning) return
+
+        isRunning = true
+
+        while(currentCoroutineContext().isActive && isRunning) {
+            for (symbol in Stocks.all.map { it.symbol }) {
+                val newPrice = generateNewPrice()
+                val update = StockPriceUpdate(symbol, newPrice)
+                webSocketConnection.sendRawMessage(Json.encodeToString(update))
+            }
+            delay(5000) // TODO: Change to 2s
+        }
+    }
+
+    fun stop() {
+        isRunning = false
+    }
+
+    private fun generateNewPrice(): Double {
+        return Random.nextDouble(50.0, 500.0)
+    }
+}
