@@ -4,6 +4,6 @@ import kotlinx.coroutines.flow.Flow
 import me.inflowsolutions.multibank.ThemePreference
 
 interface UserSettingsRepository {
-    fun toggleThemePreference(themePreference: ThemePreference)
+    suspend fun toggleThemePreference(themePreference: ThemePreference)
     fun observeThemePreference(): Flow<ThemePreference>
 }

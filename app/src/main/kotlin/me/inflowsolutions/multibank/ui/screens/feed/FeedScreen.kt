@@ -19,18 +19,29 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,24 +49,37 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import me.inflowsolutions.multibank.ThemePreference
 import me.inflowsolutions.multibank.ui.model.StockUiModel
+import me.inflowsolutions.multibank.ui.screens.feed.components.ThemePreferencesSheet
 import me.inflowsolutions.multibank.ui.theme.Green
 import me.inflowsolutions.multibank.ui.theme.Red
 
-// TODO: Keep screen from scrolling on price change, add allow sorting button
 @Composable
 fun FeedScreen(
     onSymbolClick: (String) -> Unit,
 ) {
     val viewModel = hiltViewModel<FeedViewModel>()
     val state by viewModel.state.collectAsState()
+    var showThemeSheet by remember { mutableStateOf(false) }
+
+    if (showThemeSheet) {
+        ThemePreferencesSheet(
+            onSelectTheme = { viewModel.emitEvent(FeedContract.UiEvent.SelectTheme(it)) },
+            currentThemePreference = state.themePreference,
+            onDismiss = { showThemeSheet = false },
+        )
+    }
 
     Scaffold(
         topBar = {
             FeedTopBar(
                 isConnected = state.isConnected,
                 onToggle = { viewModel.emitEvent(FeedContract.UiEvent.ToggleConnect) },
+                onOpenThemeSheet = { showThemeSheet = true },
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -64,7 +88,7 @@ fun FeedScreen(
             contentPadding = innerPadding,
             modifier = Modifier.fillMaxSize(),
         ) {
-            items(state.stocks, key = { it.symbol }) { stock ->
+            items(state.stocks) { stock ->
                 StockView(
                     stock = stock,
                     onClick = { onSymbolClick(stock.symbol) },
@@ -79,8 +103,13 @@ fun FeedScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FeedTopBar(isConnected: Boolean, onToggle: () -> Unit) {
+private fun FeedTopBar(
+    isConnected: Boolean,
+    onToggle: () -> Unit,
+    onOpenThemeSheet: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -94,6 +123,17 @@ private fun FeedTopBar(isConnected: Boolean, onToggle: () -> Unit) {
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f),
         )
+
+        IconButton(onClick = onOpenThemeSheet) {
+            Icon(
+                imageVector = Icons.Outlined.Contrast,
+                contentDescription = "Theme",
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+
+        Spacer(Modifier.width(4.dp))
+
         val text = if (isConnected) "Stop" else "Start"
         val bgColor = if (isConnected) Red else Green
 
@@ -102,12 +142,11 @@ private fun FeedTopBar(isConnected: Boolean, onToggle: () -> Unit) {
             colors = ButtonDefaults.outlinedButtonColors(containerColor = bgColor),
             modifier = Modifier.widthIn(min = 88.dp),
         ) {
-            // TODO: Accessibility
             Text(
                 text = text,
                 color = Color.White,
-                style = MaterialTheme.typography.labelLarge
-            ) // TODO: Theme color
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }

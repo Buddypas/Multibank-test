@@ -42,6 +42,18 @@ class KeyValueStorageImpl @Inject constructor(
         }
     }
 
+    override suspend fun removeBoolean(key: String) {
+        update {
+            it.remove(booleanPreferencesKey(key))
+        }
+    }
+
+    override suspend fun removeString(key: String) {
+        update {
+            it.remove(stringPreferencesKey(key))
+        }
+    }
+
     override suspend fun clear() {
         update { it.clear() }
     }

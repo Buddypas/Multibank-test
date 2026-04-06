@@ -1,5 +1,6 @@
 package me.inflowsolutions.multibank.ui.screens.feed
 
+import me.inflowsolutions.multibank.ThemePreference
 import me.inflowsolutions.multibank.ui.model.StockUiModel
 
 object FeedContract {
@@ -7,10 +8,12 @@ object FeedContract {
         val stocks: List<StockUiModel> = emptyList(),
         val isLoading: Boolean = true,
         val isConnected: Boolean = false,
+        val themePreference: ThemePreference = ThemePreference.System,
     )
 
     sealed interface UiEvent {
         data object ToggleConnect: UiEvent
+        data class SelectTheme(val themePreference: ThemePreference) : UiEvent
     }
 
     sealed interface UiEffect

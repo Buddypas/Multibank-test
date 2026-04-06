@@ -9,5 +9,8 @@ interface KeyValueStorage {
     suspend fun putString(key: String, block: (String?) -> String)
     suspend fun putBoolean(key: String, block: (Boolean?) -> Boolean)
 
+    suspend fun removeString(key: String)
+    suspend fun removeBoolean(key: String)
+
     suspend fun clear()
 }

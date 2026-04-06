@@ -13,13 +13,16 @@ import javax.inject.Singleton
 class UserSettingsRepositoryImpl @Inject constructor(
     private val keyValueStorage: KeyValueStorage,
 ) : UserSettingsRepository {
-
-    override fun toggleThemePreference(themePreference: ThemePreference) {
-        TODO("Not yet implemented")
+    override suspend fun toggleThemePreference(themePreference: ThemePreference) {
+        when (themePreference) {
+            ThemePreference.Dark -> keyValueStorage.putBoolean(IsDarkThemeKey) { true }
+            ThemePreference.Light -> keyValueStorage.putBoolean(IsDarkThemeKey) { false }
+            ThemePreference.System -> keyValueStorage.removeBoolean(IsDarkThemeKey)
+        }
     }
 
     override fun observeThemePreference(): Flow<ThemePreference> {
-        return keyValueStorage.observeBoolean("theme_preference_key", null)
+        return keyValueStorage.observeBoolean(IsDarkThemeKey, null)
             .map {
                 Timber.d("0--> theme pref $it")
                 when (it) {
@@ -28,5 +31,9 @@ class UserSettingsRepositoryImpl @Inject constructor(
                     null -> ThemePreference.System
                 }
             }
+    }
+
+    private companion object {
+        const val IsDarkThemeKey = "is_dark_theme_key"
     }
 }

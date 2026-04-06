@@ -31,7 +31,7 @@ class StockRepositoryImpl @Inject constructor(
     private var stockJob: Job? = null
 
     override fun observeStocks(): Flow<List<Stock>> {
-        return stocksFlow.map { it.values.toList() }
+        return stocksFlow.map { it.values.sortedByDescending { stock -> stock.latestPrice } }
     }
 
     override fun startObservingStocks() {

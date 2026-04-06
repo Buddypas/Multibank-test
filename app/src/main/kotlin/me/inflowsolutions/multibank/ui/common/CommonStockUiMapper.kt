@@ -6,7 +6,7 @@ import me.inflowsolutions.multibank.ui.model.StockUiModel
 import javax.inject.Inject
 import kotlin.math.abs
 
-class StockUiMapper @Inject constructor() {
+class CommonStockUiMapper @Inject constructor() {
     operator fun invoke(stock: Stock): StockUiModel {
         val previousPrice = stock.previousPrice
 
