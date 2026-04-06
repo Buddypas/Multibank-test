@@ -4,9 +4,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import me.inflowsolutions.multibank.data.model.StockPriceUpdate
 import me.inflowsolutions.multibank.domain.StockRepository
 import me.inflowsolutions.multibank.domain.model.Stock
 import me.inflowsolutions.multibank.network.di.AppScope
@@ -14,6 +19,7 @@ import me.inflowsolutions.multibank.network.websocket.WebSocketConnection
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.collections.plus
 
 @Singleton
 class StockRepositoryImpl @Inject constructor(
@@ -21,11 +27,11 @@ class StockRepositoryImpl @Inject constructor(
     private val service: StockPriceService,
     @AppScope private val coroutineScope: CoroutineScope,
 ) : StockRepository {
-    private val stocksFlow = MutableStateFlow(Stocks.all)
+    private val stocksFlow = MutableStateFlow(Stocks.all.associateBy { it.symbol })
     private var stockJob: Job? = null
 
     override fun observeStocks(): Flow<List<Stock>> {
-        return stocksFlow
+        return stocksFlow.map { it.values.toList() }
     }
 
     override fun startObservingStocks() {
@@ -36,9 +42,16 @@ class StockRepositoryImpl @Inject constructor(
         wsConnection.connect { service.start() }
         stockJob?.cancel()
         stockJob = wsConnection.incomingMessageFlow
-            .onEach {
-                Timber.d("0--> received $it")
-                // TODO: Add mapping to Stock object
+            .onEach { message ->
+                Timber.d("0--> received $message")
+                // TODO: Clean up
+                runCatching {
+                    Json.decodeFromString<StockPriceUpdate>(message)
+                }.onFailure {
+                    Timber.e(it, "Failed to parse incoming message")
+                }.getOrNull()?.let { update ->
+                    updatePrice(update.symbol, update.price)
+                }
             }.launchIn(coroutineScope)
     }
 
@@ -47,5 +60,16 @@ class StockRepositoryImpl @Inject constructor(
         wsConnection.disconnect()
         stockJob?.cancel()
         stockJob = null
+    }
+
+    private fun updatePrice(symbol: String, newPrice: Double) {
+        stocksFlow.update { currentMap ->
+            val existing = currentMap[symbol] ?: return@update currentMap
+            val new = existing.copy(
+                priceHistory = existing.priceHistory + existing.latestPrice,
+                latestPrice = newPrice
+            )
+            currentMap + (symbol to new)
+        }
     }
 }

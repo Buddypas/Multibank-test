@@ -107,7 +107,7 @@ class WebSocketConnectionImpl @Inject constructor(
             return
         }
         coroutineScope.launch {
-            Timber.d("WSConnection: sending $message}")
+            Timber.d("WSConnection: sending $message")
             session?.send(Frame.Text(message))
         }
     }

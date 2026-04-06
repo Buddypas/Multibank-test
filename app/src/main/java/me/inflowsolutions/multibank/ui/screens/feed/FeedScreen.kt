@@ -40,6 +40,7 @@ import me.inflowsolutions.multibank.ui.model.StockUiModel
 import me.inflowsolutions.multibank.ui.theme.GreenBadgeBackground
 import me.inflowsolutions.multibank.ui.theme.RedBadgeBackground
 
+// TODO: Keep screen from scrolling on price change
 @Composable
 fun FeedScreen(
     onSymbolClick: (String) -> Unit,
