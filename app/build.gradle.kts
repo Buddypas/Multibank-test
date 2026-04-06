@@ -62,7 +62,9 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.timber)
     ksp(libs.hilt.compiler)
+
     testImplementation(libs.junit)
+
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

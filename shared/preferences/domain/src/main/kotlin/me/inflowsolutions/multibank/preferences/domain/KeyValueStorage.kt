@@ -1,16 +1,13 @@
 package me.inflowsolutions.multibank.preferences.domain
 
+import kotlinx.coroutines.flow.Flow
+
 interface KeyValueStorage {
-    fun getString(key: String, defaultValue: String? = null): String?
-    fun getInt(key: String, defaultValue: Int? = null): Int?
-    fun getBoolean(key: String, defaultValue: Boolean? = null): Boolean?
+    fun observeString(key: String, defaultValue: String? = null): Flow<String?>
+    fun observeBoolean(key: String, defaultValue: Boolean? = null): Flow<Boolean?>
 
-    fun putString(key: String, value: String)
-    fun putInt(key: String, value: Int)
-    fun putBoolean(key: String, value: Boolean)
+    suspend fun putString(key: String, block: (String?) -> String)
+    suspend fun putBoolean(key: String, block: (Boolean?) -> Boolean)
 
-    fun remove(key: String)
-    fun clear()
-
-    fun contains(key: String): Boolean
+    suspend fun clear()
 }

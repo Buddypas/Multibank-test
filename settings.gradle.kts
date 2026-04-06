@@ -1,3 +1,6 @@
+rootProject.name = "MultiBank"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 pluginManagement {
     repositories {
         google {
@@ -22,8 +25,8 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MultiBank"
 include(":app")
 include(":shared:mvi")
 include(":shared:network")
 include(":shared:preferences:domain")
+include(":shared:preferences:data")
