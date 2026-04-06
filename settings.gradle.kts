@@ -26,3 +26,4 @@ rootProject.name = "MultiBank"
 include(":app")
 include(":shared:mvi")
 include(":shared:network")
+include(":shared:preferences:domain")

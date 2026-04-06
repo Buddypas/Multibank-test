@@ -48,6 +48,6 @@ dependencies {
     implementation(libs.ktor.client.logging)
     implementation(libs.timber)
     implementation(libs.hilt.android)
-    implementation(libs.androidx.lifecycle.process)
+    
     ksp(libs.hilt.compiler)
 }
