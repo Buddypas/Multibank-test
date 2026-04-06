@@ -44,8 +44,10 @@ android {
 }
 
 dependencies {
-    implementation(project(":shared:mvi"))
-    implementation(project(":shared:network"))
+    implementation(projects.shared.mvi)
+    implementation(projects.shared.network)
+    implementation(projects.shared.preferences.data)
+    implementation(projects.shared.preferences.domain)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -59,7 +61,7 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.androidx.datastore.preferences)
+//    implementation(libs.androidx.datastore.preferences)
     implementation(libs.timber)
     ksp(libs.hilt.compiler)
 
