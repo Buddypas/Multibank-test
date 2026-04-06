@@ -21,6 +21,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.collections.plus
 
+// TODO: Observable in-memory cache
 @Singleton
 class StockRepositoryImpl @Inject constructor(
     private val wsConnection: WebSocketConnection,
@@ -34,17 +35,25 @@ class StockRepositoryImpl @Inject constructor(
         return stocksFlow.map { it.values.sortedByDescending { stock -> stock.latestPrice } }
     }
 
+    override fun observeStock(symbol: String): Flow<Stock?> {
+        return stocksFlow.map { stockMap ->
+            stockMap.filterKeys { it == symbol }.values.firstOrNull()
+        }
+    }
+
+    // TODO: Clean up
     override fun startObservingStocks() {
         if (wsConnection.isConnected() && stockJob?.isActive == true) {
             return
         }
 
         wsConnection.connect { service.start() }
+
         stockJob?.cancel()
         stockJob = wsConnection.incomingMessageFlow
             .onEach { message ->
                 Timber.d("0--> received $message")
-                // TODO: Clean up
+
                 runCatching {
                     Json.decodeFromString<StockPriceUpdate>(message)
                 }.onFailure {
@@ -65,6 +74,7 @@ class StockRepositoryImpl @Inject constructor(
     private fun updatePrice(symbol: String, newPrice: Double) {
         stocksFlow.update { currentMap ->
             val existing = currentMap[symbol] ?: return@update currentMap
+
             val new = existing.copy(
                 priceHistory = existing.priceHistory + existing.latestPrice,
                 latestPrice = newPrice

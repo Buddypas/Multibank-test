@@ -3,6 +3,7 @@ package me.inflowsolutions.multibank.domain.model
 data class Stock(
     val symbol: String,
     val name: String,
+    val description: String,
     val latestPrice: Double,
     val priceHistory: List<Double>,
 ) {

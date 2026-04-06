@@ -27,27 +27,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import me.inflowsolutions.multibank.data.Stocks
 import me.inflowsolutions.multibank.ui.icons.ArrowBack
 import me.inflowsolutions.multibank.ui.theme.Green
 
-private val stockDescriptions = mapOf(
-    "AAPL" to "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide.",
-    "MSFT" to "Microsoft Corporation develops and supports software, services, devices, and solutions worldwide.",
-    "GOOGL" to "Alphabet Inc. offers various products and platforms in the United States, Europe, the Middle East, Africa, the Asia-Pacific, Canada, and Latin America.",
-    "AMZN" to "Amazon.com Inc. engages in the retail sale of consumer products, advertising, and subscription services through online and physical stores.",
-    "NVDA" to "NVIDIA Corporation designs and manufactures graphics processing units and system-on-chip units for gaming, data centers, and autonomous vehicles.",
-    "META" to "Meta Platforms Inc. engages in the development of products that enable people to connect and share through mobile devices, PCs, and other surfaces.",
-    "TSLA" to "Tesla Inc. designs, develops, manufactures, leases, and sells electric vehicles, energy generation, and storage systems.",
-    "BRK.B" to "Berkshire Hathaway Inc. engages in insurance, freight rail transportation, and utility businesses through its subsidiaries.",
-    "JPM" to "JPMorgan Chase & Co. operates as a financial services company worldwide, offering investment banking and financial transaction processing.",
-    "V" to "Visa Inc. operates as a payments technology company worldwide, facilitating digital payments among consumers and businesses.",
-)
-
 @Composable
 fun DetailScreen(symbol: String, onBack: () -> Unit) {
-    val description = remember(symbol) {
-        stockDescriptions[symbol] ?: "A publicly traded company listed on major stock exchanges."
-    }
+    val stock = remember(symbol) { Stocks.all.find { it.symbol == symbol } }
+    val description = stock?.description ?: "A publicly traded company listed on major stock exchanges."
 
     Column(
         modifier = Modifier
@@ -106,10 +93,7 @@ private fun PriceSection(symbol: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val companyName = stockDescriptions.keys
-            .find { it == symbol }
-            ?.let { "$symbol Corporation" }
-            ?: symbol
+        val companyName = Stocks.all.find { it.symbol == symbol }?.name ?: symbol
         Text(
             text = companyName,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

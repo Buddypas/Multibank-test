@@ -5,150 +5,179 @@ import me.inflowsolutions.multibank.domain.model.Stock
 object Stocks {
     val all: List<Stock> = listOf(
         Stock(
-            "AAPL", "Apple Inc.", 253.12,
-            listOf(
-//                255.45
-            )
+            symbol = "AAPL",
+            name = "Apple Inc.",
+            description = "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide.",
+            latestPrice = 253.12,
+            priceHistory = listOf(),
         ),
         Stock(
-            "MSFT", "Microsoft Corporation", 370.85,
-            listOf(
-//                373.40
-            )
+            symbol = "MSFT",
+            name = "Microsoft Corporation",
+            description = "Microsoft Corporation develops and supports software, services, devices, and solutions worldwide.",
+            latestPrice = 370.85,
+            priceHistory = listOf(),
         ),
         Stock(
-            "GOOGL", "Alphabet Inc.", 292.00,
-            listOf(
-//                295.86
-            )
+            symbol = "GOOGL",
+            name = "Alphabet Inc.",
+            description = "Alphabet Inc. offers various products and platforms in the United States, Europe, the Middle East, Africa, the Asia-Pacific, Canada, and Latin America.",
+            latestPrice = 292.00,
+            priceHistory = listOf(),
         ),
         Stock(
-            "AMZN", "Amazon.com Inc.", 212.51,
-            listOf(
-//                209.77
-            )
+            symbol = "AMZN",
+            name = "Amazon.com Inc.",
+            description = "Amazon.com Inc. engages in the retail sale of consumer products, advertising, and subscription services through online and physical stores.",
+            latestPrice = 212.51,
+            priceHistory = listOf(),
         ),
         Stock(
-            "NVDA", "NVIDIA Corporation", 170.23,
-            listOf(
-//                176.70
-            )
+            symbol = "NVDA",
+            name = "NVIDIA Corporation",
+            description = "NVIDIA Corporation designs and manufactures graphics processing units and system-on-chip units for gaming, data centers, and autonomous vehicles.",
+            latestPrice = 170.23,
+            priceHistory = listOf(),
         ),
         Stock(
-            "META", "Meta Platforms Inc.", 579.23,
-            listOf(
-//                574.46
-            )
+            symbol = "META",
+            name = "Meta Platforms Inc.",
+            description = "Meta Platforms Inc. engages in the development of products that enable people to connect and share through mobile devices, PCs, and other surfaces.",
+            latestPrice = 579.23,
+            priceHistory = listOf(),
         ),
         Stock(
-            "TSLA", "Tesla Inc.", 360.56,
-            listOf(
-//                361.26
-            )
+            symbol = "TSLA",
+            name = "Tesla Inc.",
+            description = "Tesla Inc. designs, develops, manufactures, leases, and sells electric vehicles, energy generation, and storage systems.",
+            latestPrice = 360.56,
+            priceHistory = listOf(),
         ),
         Stock(
-            "BRK.B", "Berkshire Hathaway Inc.", 478.50,
-            listOf(
-//                477.35
-            )
+            symbol = "BRK.B",
+            name = "Berkshire Hathaway Inc.",
+            description = "Berkshire Hathaway Inc. engages in insurance, freight rail transportation, and utility businesses through its subsidiaries.",
+            latestPrice = 478.50,
+            priceHistory = listOf(),
         ),
         Stock(
-            "JPM", "JPMorgan Chase & Co.", 291.91,
-            listOf(
-//                293.00
-            )
+            symbol = "JPM",
+            name = "JPMorgan Chase & Co.",
+            description = "JPMorgan Chase & Co. operates as a financial services company worldwide, offering investment banking and financial transaction processing.",
+            latestPrice = 291.91,
+            priceHistory = listOf(),
         ),
         Stock(
-            "V", "Visa Inc.", 295.23,
-            listOf(
-//                300.80
-            )
+            symbol = "V",
+            name = "Visa Inc.",
+            description = "Visa Inc. operates as a payments technology company worldwide, facilitating digital payments among consumers and businesses.",
+            latestPrice = 295.23,
+            priceHistory = listOf(),
         ),
         Stock(
-            "UNH", "UnitedHealth Group Inc.", 274.00,
-            listOf(
-//                277.26
-            )
+            symbol = "UNH",
+            name = "UnitedHealth Group Inc.",
+            description = "UnitedHealth Group Inc. operates as a diversified health care company offering health benefits and services in the United States and internationally.",
+            latestPrice = 274.00,
+            priceHistory = listOf(),
         ),
         Stock(
-            "MA", "Mastercard Inc.", 490.10,
-            listOf(
-//                493.44
-            )
+            symbol = "MA",
+            name = "Mastercard Inc.",
+            description = "Mastercard Inc. provides transaction processing and other payment-related products and services in the United States and internationally.",
+            latestPrice = 490.10,
+            priceHistory = listOf(),
         ),
         Stock(
-            "HD", "The Home Depot Inc.", 329.56,
-            listOf(
-//                321.63
-            )
+            symbol = "HD",
+            name = "The Home Depot Inc.",
+            description = "The Home Depot Inc. operates as a home improvement retailer selling building materials, home improvement products, and lawn and garden products.",
+            latestPrice = 329.56,
+            priceHistory = listOf(),
         ),
         Stock(
-            "PG", "Procter & Gamble Co.", 142.59,
-            listOf(
-//                143.19
-            )
+            symbol = "PG",
+            name = "Procter & Gamble Co.",
+            description = "Procter & Gamble Co. provides branded consumer packaged goods including beauty, grooming, health care, fabric care, and home care products worldwide.",
+            latestPrice = 142.59,
+            priceHistory = listOf(),
         ),
         Stock(
-            "JNJ", "Johnson & Johnson", 241.87,
-            listOf(
-//                245.11
-            )
+            symbol = "JNJ",
+            name = "Johnson & Johnson",
+            description = "Johnson & Johnson researches, develops, manufactures, and sells various products in the health care field worldwide.",
+            latestPrice = 241.87,
+            priceHistory = listOf(),
         ),
         Stock(
-            "COST", "Costco Wholesale Corporation", 996.56,
-            listOf(
-//                1014.96
-            )
+            symbol = "COST",
+            name = "Costco Wholesale Corporation",
+            description = "Costco Wholesale Corporation operates membership warehouses and e-commerce websites offering a wide selection of branded and private-label products.",
+            latestPrice = 996.56,
+            priceHistory = listOf(),
         ),
         Stock(
-            "ABBV", "AbbVie Inc.", 206.50,
-            listOf(
-//                208.84
-            )
+            symbol = "ABBV",
+            name = "AbbVie Inc.",
+            description = "AbbVie Inc. discovers, develops, manufactures, and sells pharmaceuticals focusing on immunology, oncology, and neuroscience therapeutics.",
+            latestPrice = 206.50,
+            priceHistory = listOf(),
         ),
         Stock(
-            "CRM", "Salesforce Inc.", 181.58,
-            listOf(
-//                186.70
-            )
+            symbol = "CRM",
+            name = "Salesforce Inc.",
+            description = "Salesforce Inc. provides cloud-based customer relationship management technology for sales, service, marketing, and commerce worldwide.",
+            latestPrice = 181.58,
+            priceHistory = listOf(),
         ),
         Stock(
-            "NFLX", "Netflix Inc.", 94.36, listOf(
-//                98.28
-            )
+            symbol = "NFLX",
+            name = "Netflix Inc.",
+            description = "Netflix Inc. provides entertainment services, offering TV series, documentaries, feature films, and games across a wide variety of genres and languages.",
+            latestPrice = 94.36,
+            priceHistory = listOf(),
         ),
         Stock(
-            "AMD", "Advanced Micro Devices Inc.", 210.21,
-            listOf(
-//                217.50
-            )
+            symbol = "AMD",
+            name = "Advanced Micro Devices Inc.",
+            description = "Advanced Micro Devices Inc. operates as a semiconductor company offering microprocessors, GPUs, and adaptive computing solutions worldwide.",
+            latestPrice = 210.21,
+            priceHistory = listOf(),
         ),
         Stock(
-            "PEP", "PepsiCo Inc.", 155.30,
-            listOf(
-//                157.00
-            )
+            symbol = "PEP",
+            name = "PepsiCo Inc.",
+            description = "PepsiCo Inc. manufactures, markets, distributes, and sells various beverages and convenient foods worldwide.",
+            latestPrice = 155.30,
+            priceHistory = listOf(),
         ),
         Stock(
-            "KO", "The Coca-Cola Company", 76.05, listOf(
-//                76.72
-            )
+            symbol = "KO",
+            name = "The Coca-Cola Company",
+            description = "The Coca-Cola Company manufactures, markets, and sells various nonalcoholic beverages worldwide.",
+            latestPrice = 76.05,
+            priceHistory = listOf(),
         ),
         Stock(
-            "ADBE", "Adobe Inc.", 240.15,
-            listOf(
-//                242.92
-            )
+            symbol = "ADBE",
+            name = "Adobe Inc.",
+            description = "Adobe Inc. operates as a diversified software company offering creative, document, and experience cloud products and services worldwide.",
+            latestPrice = 240.15,
+            priceHistory = listOf(),
         ),
         Stock(
-            "INTC", "Intel Corporation", 19.98, listOf(
-//                20.62
-            )
+            symbol = "INTC",
+            name = "Intel Corporation",
+            description = "Intel Corporation designs, develops, manufactures, and sells computing and communications technology, including processors and chipsets worldwide.",
+            latestPrice = 19.98,
+            priceHistory = listOf(),
         ),
         Stock(
-            "DIS", "The Walt Disney Company", 96.56, listOf(
-//                96.61
-            )
+            symbol = "DIS",
+            name = "The Walt Disney Company",
+            description = "The Walt Disney Company operates as an entertainment company with theme parks, media networks, studio entertainment, and streaming services worldwide.",
+            latestPrice = 96.56,
+            priceHistory = listOf(),
         ),
     )
 }

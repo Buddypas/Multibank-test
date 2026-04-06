@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// TODO: Plugin
 android {
     namespace = "me.inflowsolutions.multibank.preferences.data"
     compileSdk {

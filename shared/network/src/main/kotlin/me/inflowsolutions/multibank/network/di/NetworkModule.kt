@@ -24,20 +24,11 @@ object NetworkModule {
     fun provideHttpClient(): HttpClient {
         return HttpClientFactory.create(isDebug = BuildConfig.DEBUG)
     }
-
-    // TODO: Move to coroutine module
-    @Singleton
-    @Provides
-    @AppScope
-    fun provideAppScope(): CoroutineScope {
-        return CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    }
 }
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class NetworkBindingModule {
-
     @Binds
     @Singleton
     abstract fun bindWebSocketConnection(
