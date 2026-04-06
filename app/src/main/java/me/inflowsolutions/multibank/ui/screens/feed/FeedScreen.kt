@@ -1,5 +1,6 @@
 package me.inflowsolutions.multibank.ui.screens.feed
 
+import androidx.compose.animation.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,10 +26,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,11 +38,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.delay
 import me.inflowsolutions.multibank.ui.model.StockUiModel
 import me.inflowsolutions.multibank.ui.theme.GreenBadgeBackground
 import me.inflowsolutions.multibank.ui.theme.RedBadgeBackground
 
-// TODO: Keep screen from scrolling on price change
+// TODO: Keep screen from scrolling on price change, add allow sorting button
 @Composable
 fun FeedScreen(
     onSymbolClick: (String) -> Unit,
@@ -92,7 +95,7 @@ private fun FeedTopBar(isConnected: Boolean, onToggle: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         val text = if (isConnected) "Stop" else "Start"
-        val bgColor = if(isConnected) RedBadgeBackground else GreenBadgeBackground
+        val bgColor = if (isConnected) RedBadgeBackground else GreenBadgeBackground
 
         OutlinedButton(
             onClick = onToggle,
@@ -100,7 +103,11 @@ private fun FeedTopBar(isConnected: Boolean, onToggle: () -> Unit) {
             modifier = Modifier.widthIn(min = 88.dp),
         ) {
             // TODO: Accessibility
-            Text(text = text, color = Color.White, style = MaterialTheme.typography.labelLarge) // TODO: Theme color
+            Text(
+                text = text,
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge
+            ) // TODO: Theme color
         }
     }
 }
@@ -126,14 +133,11 @@ private fun StockView(
 @Composable
 private fun StockValueView(stock: StockUiModel) {
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Center) {
-        Text(
-            text = stock.formattedPrice,
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.titleSmall,
-        )
+        StockPriceView(stock.formattedPrice, stock.changeValue)
 
         stock.changePercent?.let { changePercent ->
             Spacer(Modifier.height(4.dp))
+
             val badgeBg = when {
                 stock.changeValue > 0 -> GreenBadgeBackground
                 stock.changeValue < 0 -> RedBadgeBackground
@@ -162,6 +166,34 @@ private fun StockValueView(stock: StockUiModel) {
             }
         }
     }
+}
+
+@Composable
+private fun StockPriceView(formattedPrice: String, changeValue: Double) {
+    val defaultTextColor = MaterialTheme.colorScheme.onBackground
+    val animatedTextColor = remember { Animatable(defaultTextColor) }
+
+    LaunchedEffect(changeValue) {
+        val targetColor = when {
+            changeValue > 0 -> GreenBadgeBackground
+            changeValue < 0 -> RedBadgeBackground
+            else -> defaultTextColor
+        }
+
+        if (targetColor != defaultTextColor) {
+            animatedTextColor.snapTo(targetColor)     // instantly set the color
+            delay(1500L)                       // hold for 1 second
+            animatedTextColor.animateTo(defaultTextColor)   // smoothly revert
+        } else {
+            animatedTextColor.snapTo(defaultTextColor)
+        }
+    }
+
+    Text(
+        text = formattedPrice,
+        color = animatedTextColor.value,
+        style = MaterialTheme.typography.titleSmall,
+    )
 }
 
 @Composable

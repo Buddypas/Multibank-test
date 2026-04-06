@@ -21,7 +21,9 @@ class FeedViewModel @Inject constructor(
     init {
         stockRepository.observeStocks()
             .map { stocks ->
-                stocks.map { uiMapper(it) }.sortedByDescending { it.formattedPrice }
+                stocks
+                    .map { uiMapper(it) }
+//                    .sortedByDescending { it.formattedPrice }
             }.onEach {
                 updateState { copy(stocks = it, isLoading = false) }
             }.launchIn(viewModelScope)
