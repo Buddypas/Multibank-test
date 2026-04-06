@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
 import me.inflowsolutions.multibank.ui.model.StockUiModel
-import me.inflowsolutions.multibank.ui.theme.GreenBadgeBackground
-import me.inflowsolutions.multibank.ui.theme.RedBadgeBackground
+import me.inflowsolutions.multibank.ui.theme.Green
+import me.inflowsolutions.multibank.ui.theme.Red
 
 // TODO: Keep screen from scrolling on price change, add allow sorting button
 @Composable
@@ -95,7 +95,7 @@ private fun FeedTopBar(isConnected: Boolean, onToggle: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         val text = if (isConnected) "Stop" else "Start"
-        val bgColor = if (isConnected) RedBadgeBackground else GreenBadgeBackground
+        val bgColor = if (isConnected) Red else Green
 
         OutlinedButton(
             onClick = onToggle,
@@ -139,8 +139,8 @@ private fun StockValueView(stock: StockUiModel) {
             Spacer(Modifier.height(4.dp))
 
             val badgeBg = when {
-                stock.changeValue > 0 -> GreenBadgeBackground
-                stock.changeValue < 0 -> RedBadgeBackground
+                stock.changeValue > 0 -> Green
+                stock.changeValue < 0 -> Red
                 else -> MaterialTheme.colorScheme.surfaceVariant
             }
 
@@ -175,8 +175,8 @@ private fun StockPriceView(formattedPrice: String, changeValue: Double) {
 
     LaunchedEffect(changeValue) {
         val targetColor = when {
-            changeValue > 0 -> GreenBadgeBackground
-            changeValue < 0 -> RedBadgeBackground
+            changeValue > 0 -> Green
+            changeValue < 0 -> Red
             else -> defaultTextColor
         }
 

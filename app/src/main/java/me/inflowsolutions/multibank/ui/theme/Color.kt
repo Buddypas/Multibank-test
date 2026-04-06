@@ -17,5 +17,5 @@ val LightTextPrimary = Color(0xFF111111)
 val LightTextSecondary = Color(0xFF666666)
 val LightAccentBlue = Color(0xFF3366CC)
 
-val GreenBadgeBackground = Color(0xFF228B22)
-val RedBadgeBackground = Color(0xFFB22222)
+val Green = Color(0xFF228B22)
+val Red = Color(0xFFB22222)
