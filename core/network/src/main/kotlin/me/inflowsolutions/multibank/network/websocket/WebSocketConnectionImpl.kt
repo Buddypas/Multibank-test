@@ -97,15 +97,13 @@ class WebSocketConnectionImpl @Inject constructor(
         return connectionState.value is WebSocketState.Connected
     }
 
-    override fun sendRawMessage(message: String) {
+    override suspend fun sendRawMessage(message: String) {
         if (!isConnected()) {
             Timber.e("WSConnection: cannot send message when socket is not connected")
             return
         }
-        coroutineScope.launch {
-            Timber.d("WSConnection: sending $message")
-            session?.send(Frame.Text(message))
-        }
+        Timber.d("WSConnection: sending $message")
+        session?.send(Frame.Text(message))
     }
     // TODO: Try catch
     private fun handleIncomingMessages() {

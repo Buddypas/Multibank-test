@@ -10,5 +10,5 @@ interface WebSocketConnection {
     fun connect()
     fun disconnect(exception: Throwable? = null)
     fun isConnected(): Boolean
-    fun sendRawMessage(message: String)
+    suspend fun sendRawMessage(message: String)
 }
