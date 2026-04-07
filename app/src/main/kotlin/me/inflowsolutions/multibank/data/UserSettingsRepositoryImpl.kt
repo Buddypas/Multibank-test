@@ -24,7 +24,6 @@ class UserSettingsRepositoryImpl @Inject constructor(
     override fun observeThemePreference(): Flow<ThemePreference> {
         return keyValueStorage.observeBoolean(IsDarkThemeKey, null)
             .map {
-                Timber.d("0--> theme pref $it")
                 when (it) {
                     true -> ThemePreference.Dark
                     false -> ThemePreference.Light

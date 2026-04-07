@@ -42,7 +42,7 @@ class WebSocketConnectionImpl @Inject constructor(
     init {
         connectionState
             .onEach {
-                Timber.i("0--> WSConnection: state - $it")
+                Timber.i("WSConnection: state - $it")
             }.launchIn(coroutineScope)
     }
 

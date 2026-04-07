@@ -48,9 +48,7 @@ class StockRepositoryImpl @Inject constructor(
     }
 
     override fun observeStock(symbol: String): Flow<Stock?> {
-        return stocksFlow.map { stockMap ->
-            stockMap.filterKeys { it == symbol }.values.firstOrNull()
-        }
+        return stocksFlow.map { stockMap -> stockMap[symbol] }
     }
 
     override fun observeIsConnected(): Flow<Boolean> {
@@ -88,7 +86,7 @@ class StockRepositoryImpl @Inject constructor(
             val existing = currentMap[symbol] ?: return@update currentMap
 
             val new = existing.copy(
-                priceHistory = existing.priceHistory + existing.latestPrice,
+                priceHistory = (existing.priceHistory + existing.latestPrice).takeLast(MaxHistorySize),
                 latestPrice = newPrice
             )
             currentMap + (symbol to new)
@@ -97,5 +95,9 @@ class StockRepositoryImpl @Inject constructor(
 
     private suspend fun startService() {
         service.start { symbol -> stocksFlow.value[symbol]?.latestPrice }
+    }
+
+    private companion object {
+        const val MaxHistorySize = 50
     }
 }
