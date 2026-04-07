@@ -16,7 +16,6 @@ import me.inflowsolutions.multibank.ui.screens.detail.DetailContract.UiEvent
 import me.inflowsolutions.multibank.ui.screens.detail.DetailContract.UiState
 import javax.inject.Inject
 
-// TODO: Consider adding DataState
 @HiltViewModel
 class DetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
