@@ -44,11 +44,11 @@ android {
 }
 
 dependencies {
-    implementation(projects.shared.mvi)
-    implementation(projects.shared.network)
-    implementation(projects.shared.kotlin)
-    implementation(projects.shared.preferences.data)
-    implementation(projects.shared.preferences.domain)
+    implementation(projects.core.mvi)
+    implementation(projects.core.network)
+    implementation(projects.core.kotlin)
+    implementation(projects.core.preferences.data)
+    implementation(projects.core.preferences.domain)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

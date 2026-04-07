@@ -27,8 +27,8 @@ dependencyResolutionManagement {
 }
 
 include(":app")
-include(":shared:mvi")
-include(":shared:network")
-include(":shared:preferences:domain")
-include(":shared:preferences:data")
-include(":shared:kotlin")
+include(":core:mvi")
+include(":core:network")
+include(":core:preferences:domain")
+include(":core:preferences:data")
+include(":core:kotlin")

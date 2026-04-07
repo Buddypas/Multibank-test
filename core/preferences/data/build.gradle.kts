@@ -13,7 +13,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.shared.preferences.domain)
+    implementation(projects.core.preferences.domain)
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.core.ktx)
