@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import me.inflowsolutions.multibank.network.di.AppScope
 import me.inflowsolutions.multibank.network.websocket.WebSocketConnection
@@ -31,12 +33,13 @@ class StockRepositoryImpl @Inject constructor(
 
     private val stocksFlow = MutableStateFlow(Stocks.all.associateBy { it.symbol })
     private var stockJob: Job? = null
+    private var serviceJob: Job? = null
 
     init {
         wsConnection.state.onEach { state ->
             when (state) {
-                WebSocketState.Connected -> startService()
-                is WebSocketState.Disconnected -> service.stop()
+                WebSocketState.Connected -> startPriceService()
+                is WebSocketState.Disconnected -> stopPriceService()
                 WebSocketState.Connecting,
                 WebSocketState.Disconnecting -> Unit
             }
@@ -75,7 +78,7 @@ class StockRepositoryImpl @Inject constructor(
     }
 
     override fun stopObservingStocks() {
-        service.stop()
+        stopPriceService()
         wsConnection.disconnect()
         stockJob?.cancel()
         stockJob = null
@@ -93,8 +96,19 @@ class StockRepositoryImpl @Inject constructor(
         }
     }
 
-    private suspend fun startService() {
-        service.start { symbol -> stocksFlow.value[symbol]?.latestPrice }
+    private fun startPriceService() {
+        if (serviceJob?.isActive == true) return
+
+        serviceJob = coroutineScope.launch {
+            while (isActive) {
+                service.sendPriceUpdates { symbol -> stocksFlow.value[symbol]?.latestPrice }
+            }
+        }
+    }
+
+    private fun stopPriceService() {
+        serviceJob?.cancel()
+        serviceJob = null
     }
 
     private companion object {
