@@ -31,8 +31,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 import me.inflowsolutions.multibank.ui.icons.ArrowBack
-import me.inflowsolutions.multibank.ui.model.StockUiModel
 import me.inflowsolutions.multibank.ui.theme.Green
 import me.inflowsolutions.multibank.ui.theme.MultiBankTheme
 import me.inflowsolutions.multibank.ui.theme.Red

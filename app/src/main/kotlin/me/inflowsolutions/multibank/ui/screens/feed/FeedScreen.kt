@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
-import me.inflowsolutions.multibank.ui.model.StockUiModel
+import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 import me.inflowsolutions.multibank.ui.screens.feed.components.ThemePreferencesSheet
 import me.inflowsolutions.multibank.ui.theme.Green
 import me.inflowsolutions.multibank.ui.theme.Red

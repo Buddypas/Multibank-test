@@ -1,4 +1,4 @@
-package me.inflowsolutions.multibank.ui.model
+package me.inflowsolutions.multibank.stocks.presentation.model
 
 import androidx.compose.ui.graphics.Color
 

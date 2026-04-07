@@ -1,8 +1,8 @@
-package me.inflowsolutions.multibank.ui.common
+package me.inflowsolutions.multibank.stocks.presentation
 
 import androidx.compose.ui.graphics.Color
 import me.inflowsolutions.multibank.stocks.domain.model.Stock
-import me.inflowsolutions.multibank.ui.model.StockUiModel
+import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 import javax.inject.Inject
 import kotlin.math.abs
 

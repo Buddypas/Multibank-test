@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import me.inflowsolutions.multibank.domain.UserSettingsRepository
 import me.inflowsolutions.multibank.mvi.MviViewModel
 import me.inflowsolutions.multibank.stocks.domain.StockRepository
-import me.inflowsolutions.multibank.ui.common.CommonStockUiMapper
+import me.inflowsolutions.multibank.stocks.presentation.CommonStockUiMapper
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiEffect
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiEvent
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiState

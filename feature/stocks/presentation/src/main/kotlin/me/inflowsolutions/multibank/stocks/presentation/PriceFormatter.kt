@@ -1,4 +1,4 @@
-package me.inflowsolutions.multibank.ui.common
+package me.inflowsolutions.multibank.stocks.presentation
 
 import java.text.NumberFormat
 import java.util.Locale

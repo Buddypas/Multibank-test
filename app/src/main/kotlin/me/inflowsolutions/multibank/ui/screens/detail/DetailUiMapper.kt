@@ -1,8 +1,8 @@
 package me.inflowsolutions.multibank.ui.screens.detail
 
 import me.inflowsolutions.multibank.stocks.domain.model.Stock
-import me.inflowsolutions.multibank.ui.common.CommonStockUiMapper
-import me.inflowsolutions.multibank.ui.common.PriceFormatter
+import me.inflowsolutions.multibank.stocks.presentation.CommonStockUiMapper
+import me.inflowsolutions.multibank.stocks.presentation.PriceFormatter
 import javax.inject.Inject
 
 class DetailUiMapper @Inject constructor(

@@ -1,6 +1,6 @@
 package me.inflowsolutions.multibank.ui.screens.detail
 
-import me.inflowsolutions.multibank.ui.model.StockUiModel
+import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 
 object DetailContract {
     sealed interface UiState {

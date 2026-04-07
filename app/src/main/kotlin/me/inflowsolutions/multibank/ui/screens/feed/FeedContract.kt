@@ -1,7 +1,7 @@
 package me.inflowsolutions.multibank.ui.screens.feed
 
 import me.inflowsolutions.multibank.ThemePreference
-import me.inflowsolutions.multibank.ui.model.StockUiModel
+import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 
 object FeedContract {
     data class UiState(
