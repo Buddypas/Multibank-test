@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import kotlinx.serialization.Serializable
 import me.inflowsolutions.multibank.ui.screens.detail.DetailScreen
 import me.inflowsolutions.multibank.ui.screens.feed.FeedScreen
@@ -31,7 +32,11 @@ fun MultiBankNavGraph(navController: NavHostController, modifier: Modifier = Mod
                 },
             )
         }
-        composable<Route.Detail> {
+        composable<Route.Detail>(
+            deepLinks = listOf(
+                navDeepLink<Route.Detail>(basePath = "stocks://symbol")
+            )
+        ) {
             DetailScreen(
                 onBack = { navController.popBackStack() }
             )
