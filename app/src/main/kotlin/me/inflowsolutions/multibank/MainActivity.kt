@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import me.inflowsolutions.multibank.settings.domain.model.ThemePreference
 import me.inflowsolutions.multibank.ui.navigation.MultiBankNavGraph
 import me.inflowsolutions.multibank.ui.theme.MultiBankTheme
 

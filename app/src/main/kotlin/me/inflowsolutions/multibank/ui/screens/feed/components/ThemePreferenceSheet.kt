@@ -17,7 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import me.inflowsolutions.multibank.ThemePreference
+import me.inflowsolutions.multibank.settings.domain.model.ThemePreference
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

@@ -48,8 +48,12 @@ dependencies {
     implementation(projects.core.mvi)
     implementation(projects.core.network)
     implementation(projects.core.kotlin)
+
     implementation(projects.core.preferences.data)
     implementation(projects.core.preferences.domain)
+
+    implementation(projects.feature.settings.data)
+    implementation(projects.feature.settings.domain)
 
     implementation(projects.feature.stocks.data)
     implementation(projects.feature.stocks.domain)

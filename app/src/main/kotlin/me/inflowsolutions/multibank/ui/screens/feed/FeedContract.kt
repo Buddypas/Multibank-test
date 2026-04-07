@@ -1,6 +1,6 @@
 package me.inflowsolutions.multibank.ui.screens.feed
 
-import me.inflowsolutions.multibank.ThemePreference
+import me.inflowsolutions.multibank.settings.domain.model.ThemePreference
 import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 
 object FeedContract {

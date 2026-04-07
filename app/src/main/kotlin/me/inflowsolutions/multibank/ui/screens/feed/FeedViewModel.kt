@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import me.inflowsolutions.multibank.domain.UserSettingsRepository
 import me.inflowsolutions.multibank.mvi.MviViewModel
+import me.inflowsolutions.multibank.settings.domain.UserSettingsRepository
 import me.inflowsolutions.multibank.stocks.domain.StockRepository
 import me.inflowsolutions.multibank.stocks.presentation.CommonStockUiMapper
 import me.inflowsolutions.multibank.ui.screens.feed.FeedContract.UiEffect

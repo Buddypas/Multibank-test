@@ -23,7 +23,6 @@ import me.inflowsolutions.multibank.network.websocket.WebSocketState.DisconnectR
 import timber.log.Timber
 import javax.inject.Inject
 
-// TODO: Network observation if time allows
 class WebSocketConnectionImpl @Inject constructor(
     private val httpClient: HttpClient,
     @AppScope private val coroutineScope: CoroutineScope
