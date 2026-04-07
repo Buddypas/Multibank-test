@@ -81,13 +81,6 @@ fun FeedScreen(
     ) { innerPadding ->
         val listState = rememberLazyListState()
 
-        LaunchedEffect(state.stocks) {
-            listState.scrollToItem(
-                listState.firstVisibleItemIndex,
-                listState.firstVisibleItemScrollOffset,
-            )
-        }
-
         LazyColumn(
             state = listState,
             contentPadding = innerPadding,
@@ -217,9 +210,15 @@ private fun StockValueView(stock: StockUiModel) {
 @Composable
 private fun StockPriceView(formattedPrice: String, changeValue: Double) {
     val defaultTextColor = MaterialTheme.colorScheme.onBackground
-    val animatedTextColor = remember { Animatable(defaultTextColor) }
+    val animatedTextColor = remember(defaultTextColor) { Animatable(defaultTextColor) }
+    var isInitialComposition by remember { mutableStateOf(true) }
 
     LaunchedEffect(changeValue) {
+        if (isInitialComposition) {
+            isInitialComposition = false
+            return@LaunchedEffect
+        }
+
         val targetColor = when {
             changeValue > 0 -> Green
             changeValue < 0 -> Red
