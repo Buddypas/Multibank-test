@@ -33,6 +33,10 @@ class FeedViewModel @Inject constructor(
         userSettingsRepository.observeThemePreference()
             .onEach { updateState { copy(themePreference = it) } }
             .launchIn(viewModelScope)
+
+        stockRepository.observeIsConnected()
+            .onEach { connected -> updateState { copy(isConnected = connected) } }
+            .launchIn(viewModelScope)
     }
 
     override fun handleEvent(event: UiEvent) {
@@ -40,10 +44,8 @@ class FeedViewModel @Inject constructor(
             UiEvent.ToggleConnect -> {
                 if (state.value.isConnected) {
                     stockRepository.stopObservingStocks()
-                    updateState { copy(isConnected = false) }
                 } else {
                     stockRepository.startObservingStocks()
-                    updateState { copy(isConnected = true) }
                 }
             }
 

@@ -16,6 +16,7 @@ import me.inflowsolutions.multibank.domain.StockRepository
 import me.inflowsolutions.multibank.domain.model.Stock
 import me.inflowsolutions.multibank.network.di.AppScope
 import me.inflowsolutions.multibank.network.websocket.WebSocketConnection
+import me.inflowsolutions.multibank.network.websocket.WebSocketState
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,6 +40,10 @@ class StockRepositoryImpl @Inject constructor(
         return stocksFlow.map { stockMap ->
             stockMap.filterKeys { it == symbol }.values.firstOrNull()
         }
+    }
+
+    override fun observeIsConnected(): Flow<Boolean> {
+        return wsConnection.state.map { it is WebSocketState.Connected }
     }
 
     // TODO: Clean up
