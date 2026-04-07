@@ -16,26 +16,20 @@ import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
 object HttpClientFactory {
-    fun create(isDebug: Boolean): HttpClient {
+    fun create(isDebug: Boolean, json: Json): HttpClient {
         return HttpClient(OkHttp) {
             configureEngine()
             install(WebSockets)
-            installContentNegotiation()
+            installContentNegotiation(json)
             if (isDebug) {
                 installLogging()
             }
         }
     }
 
-    private fun HttpClientConfig<*>.installContentNegotiation() {
+    private fun HttpClientConfig<*>.installContentNegotiation(json: Json) {
         install(ContentNegotiation) {
-            json(
-                Json {
-                    ignoreUnknownKeys = true
-                    prettyPrint = true
-                    isLenient = true
-                },
-            )
+            json(json)
         }
     }
 

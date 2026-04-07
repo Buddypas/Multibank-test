@@ -7,13 +7,16 @@ import me.inflowsolutions.multibank.stocks.data.model.StockPriceUpdateDto
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-internal class StockPriceService(private val webSocketConnection: WebSocketConnection) {
+internal class StockPriceService(
+    private val webSocketConnection: WebSocketConnection,
+    private val json: Json,
+) {
     suspend fun sendPriceUpdates(priceProvider: (String) -> Double?) {
         for (symbol in Stocks.all.map { it.symbol }) {
             val currentPrice = priceProvider(symbol) ?: continue
             val newPrice = generateNewPrice(currentPrice)
             val update = StockPriceUpdateDto(symbol, newPrice)
-            webSocketConnection.sendRawMessage(Json.encodeToString(update))
+            webSocketConnection.sendRawMessage(json.encodeToString(update))
         }
         delay(PRICE_UPDATE_PERIOD)
     }

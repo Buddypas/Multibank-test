@@ -26,9 +26,10 @@ import javax.inject.Singleton
 class StockRepositoryImpl @Inject constructor(
     private val wsConnection: WebSocketConnection,
     @AppScope private val coroutineScope: CoroutineScope,
+    private val json: Json,
 ) : StockRepository {
     private val service: StockPriceService by lazy {
-        StockPriceService(wsConnection)
+        StockPriceService(wsConnection, json)
     }
 
     private val stocksFlow = MutableStateFlow(Stocks.all.associateBy { it.symbol })
@@ -68,7 +69,7 @@ class StockRepositoryImpl @Inject constructor(
         stockJob = wsConnection.incomingMessageFlow
             .onEach { message ->
                 runCatching {
-                    Json.decodeFromString<StockPriceUpdateDto>(message)
+                    json.decodeFromString<StockPriceUpdateDto>(message)
                 }.onFailure {
                     Timber.e(it, "Failed to parse incoming message")
                 }.getOrNull()?.let { update ->
