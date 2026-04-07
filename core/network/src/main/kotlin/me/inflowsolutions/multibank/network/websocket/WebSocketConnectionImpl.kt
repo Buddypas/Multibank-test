@@ -27,7 +27,12 @@ class WebSocketConnectionImpl @Inject constructor(
     @AppScope private val coroutineScope: CoroutineScope
 ) : WebSocketConnection {
     private var session: DefaultClientWebSocketSession? = null
+    private val reconnectionManager = WebSocketReconnectionManagerImpl(
+        coroutineScope,
+        this::connect,
+        WebSocketConfig.ReconnectDelayMillis
 
+    )
     private val shouldConnect = MutableStateFlow(false)
 
     private val _state = MutableStateFlow<WebSocketState>(WebSocketState.Disconnected)
@@ -48,43 +53,6 @@ class WebSocketConnectionImpl @Inject constructor(
                     disconnect()
                 }
             }.launchIn(coroutineScope)
-    }
-
-    private suspend fun connect() {
-        if (_state.value == WebSocketState.Connecting || isConnected()) {
-            return
-        }
-
-        _state.value = WebSocketState.Connecting
-        runCatching {
-            httpClient.webSocketSession("wss://echo.websocket.org")
-                .also { session = it }
-                .let { socket ->
-                    if (socket.isActive) {
-                        _state.value = WebSocketState.Connected
-                        handleIncomingMessages()
-                    } else {
-                        Timber.e("WSConnection: failed to connect: socket inactive")
-                        _state.value = WebSocketState.Disconnected
-                    }
-                }
-        }.onFailure { ex ->
-            Timber.e("WSConnection: failed to connect: ${ex.stackTraceToString()}")
-            _state.value = WebSocketState.Disconnected
-            disconnect()
-            reconnectIfNeeded()
-        }
-    }
-
-    private suspend fun disconnect() {
-        if (_state.value == WebSocketState.Disconnecting || isDisconnected()) {
-            return
-        }
-
-        _state.value = WebSocketState.Disconnecting
-        session?.close(CloseReason(code = CloseReason.Codes.NORMAL, message = "Normal closure"))
-        _state.value = WebSocketState.Disconnected
-        session = null
     }
 
     override fun triggerConnect() {
@@ -114,6 +82,45 @@ class WebSocketConnectionImpl @Inject constructor(
         }.onFailure { ex ->
             Timber.e("WSConnection: failed to send message: ${ex.stackTraceToString()}")
         }
+    }
+
+    private suspend fun connect() {
+        if (_state.value == WebSocketState.Connecting || isConnected()) {
+            return
+        }
+
+        _state.value = WebSocketState.Connecting
+        runCatching {
+            httpClient.webSocketSession(WebSocketConfig.WsUrl)
+                .also { session = it }
+                .let { socket ->
+                    if (socket.isActive) {
+                        _state.value = WebSocketState.Connected
+                        reconnectionManager.clear()
+                        handleIncomingMessages()
+                    } else {
+                        Timber.e("WSConnection: failed to connect: socket inactive")
+                        _state.value = WebSocketState.Disconnected
+                    }
+                }
+        }.onFailure { ex ->
+            Timber.e("WSConnection: failed to connect: ${ex.stackTraceToString()}")
+            _state.value = WebSocketState.Disconnected
+            disconnect()
+            reconnectIfNeeded()
+        }
+    }
+
+    private suspend fun disconnect() {
+        if (_state.value == WebSocketState.Disconnecting || isDisconnected()) {
+            return
+        }
+
+        _state.value = WebSocketState.Disconnecting
+        session?.close(CloseReason(code = CloseReason.Codes.NORMAL, message = "Normal closure"))
+        _state.value = WebSocketState.Disconnected
+        session = null
+        reconnectionManager.clear()
     }
 
     private fun handleIncomingMessages() {
@@ -148,7 +155,7 @@ class WebSocketConnectionImpl @Inject constructor(
 
     private fun reconnectIfNeeded() {
         if(shouldConnect.value) {
-            // TODO: Reconnect
+            reconnectionManager.reconnect()
         }
     }
 }
