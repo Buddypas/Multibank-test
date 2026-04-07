@@ -46,28 +46,7 @@ fun DetailScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        // Top Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    ArrowBack,
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = (uiState as? DetailContract.UiState.Content)?.stock?.symbol.orEmpty(),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleLarge,
-            )
-        }
+        TopBar(onBack, uiState)
 
         when (val state = uiState) {
             is DetailContract.UiState.Content -> {
@@ -79,16 +58,18 @@ fun DetailScreen(
                         .padding(horizontal = 20.dp, vertical = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    // Price section
                     PriceSection(
                         companyName = state.stock.name,
                         formattedPrice = state.stock.formattedPrice,
                         changeValue = state.stock.changeValue,
                         changePercent = state.stock.changePercent,
                     )
-                    ChartPlaceholder()
                     AboutCard(state.description)
-                    StatsCard()
+                    StatsCard(
+                        open = state.open,
+                        high = state.high,
+                        low = state.low,
+                    )
                 }
             }
 
@@ -98,6 +79,34 @@ fun DetailScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TopBar(
+    onBack: () -> Unit,
+    uiState: DetailContract.UiState
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(
+                ArrowBack,
+                contentDescription = "Back",
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = (uiState as? DetailContract.UiState.Content)?.stock?.symbol.orEmpty(),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleLarge,
+        )
     }
 }
 
@@ -156,76 +165,6 @@ private fun PriceSection(
 }
 
 @Composable
-private fun ChartPlaceholder() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-    ) {
-        Column {
-            // Bar chart area
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(160.dp)
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                val heights = listOf(
-                    60,
-                    72,
-                    55,
-                    80,
-                    68,
-                    90,
-                    75,
-                    95,
-                    82,
-                    100,
-                    88,
-                    110,
-                    92,
-                    105,
-                    98,
-                    115,
-                    108,
-                    120,
-                    105,
-                    125
-                )
-                heights.forEach { h ->
-                    Box(
-                        modifier = Modifier
-                            .width(8.dp)
-                            .height((h * 0.9).dp)
-                            .background(
-                                Green.copy(alpha = 0.7f),
-                                RoundedCornerShape(2.dp),
-                            )
-                    )
-                }
-            }
-            // Time period selectors
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                listOf("1D", "1W", "1M", "3M", "1Y", "ALL").forEach { label ->
-                    Text(
-                        text = label,
-                        color = if (label == "1D") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun AboutCard(description: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -249,15 +188,18 @@ private fun AboutCard(description: String) {
 }
 
 @Composable
-private fun StatsCard() {
-    val stats = listOf(
-        "Open" to "$240.15",
-        "High" to "$252.30",
-        "Low" to "$238.40",
-        "Volume" to "42.3M",
-        "Mkt Cap" to "$3.07T",
-        "P/E Ratio" to "68.4",
+private fun StatsCard(
+    open: String?,
+    high: String?,
+    low: String?,
+) {
+    val stats = listOfNotNull(
+        open?.let { "Open" to it },
+        high?.let { "High" to it },
+        low?.let { "Low" to it },
     )
+
+    if (stats.isEmpty()) return
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -268,31 +210,21 @@ private fun StatsCard() {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            for (i in stats.indices step 2) {
+            stats.forEach { (label, value) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    for (j in 0..1) {
-                        if (i + j < stats.size) {
-                            val (label, value) = stats[i + j]
-                            Row(
-                                modifier = Modifier.weight(1f),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = label,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                                Text(
-                                    text = value,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                )
-                            }
-                        }
-                    }
+                    Text(
+                        text = label,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        text = value,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                    )
                 }
             }
         }

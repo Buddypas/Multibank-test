@@ -8,7 +8,16 @@ class DetailUiMapper @Inject constructor(
     private val stockUiMapper: CommonStockUiMapper,
 ) {
     operator fun invoke(stock: Stock?): DetailContract.UiState {
-        return if (stock == null) DetailContract.UiState.Loading
-        else DetailContract.UiState.Content(stockUiMapper(stock), stock.description)
+        if (stock == null) return DetailContract.UiState.Loading
+
+        val allPrices = stock.priceHistory + stock.latestPrice
+
+        return DetailContract.UiState.Content(
+            stock = stockUiMapper(stock),
+            description = stock.description,
+            open = stock.priceHistory.firstOrNull()?.let { "$%.2f".format(it) } ?: "-.--",
+            high = "$%.2f".format(allPrices.max()),
+            low = "$%.2f".format(allPrices.min()),
+        )
     }
 }

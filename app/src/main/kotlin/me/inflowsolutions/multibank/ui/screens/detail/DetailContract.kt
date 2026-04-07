@@ -5,7 +5,13 @@ import me.inflowsolutions.multibank.ui.model.StockUiModel
 object DetailContract {
     sealed interface UiState {
         data object Loading : UiState
-        data class Content(val stock: StockUiModel, val description: String) : UiState
+        data class Content(
+            val stock: StockUiModel,
+            val description: String,
+            val open: String?,
+            val high: String?,
+            val low: String?,
+        ) : UiState
     }
 
     sealed interface UiEvent
