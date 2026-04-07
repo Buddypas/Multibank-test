@@ -44,7 +44,7 @@ fun DetailScreen(
 }
 
 @Composable
-private fun DetailScreenContent(
+internal fun DetailScreenContent(
     uiState: DetailContract.UiState,
     onBack: () -> Unit,
 ) {
