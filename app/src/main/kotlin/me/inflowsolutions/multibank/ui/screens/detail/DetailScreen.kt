@@ -27,11 +27,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import me.inflowsolutions.multibank.ui.icons.ArrowBack
+import me.inflowsolutions.multibank.ui.model.StockUiModel
 import me.inflowsolutions.multibank.ui.theme.Green
+import me.inflowsolutions.multibank.ui.theme.MultiBankTheme
 import me.inflowsolutions.multibank.ui.theme.Red
 
 @Composable
@@ -40,7 +43,14 @@ fun DetailScreen(
     viewModel: DetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.state.collectAsState()
+    DetailScreenContent(uiState = uiState, onBack = onBack)
+}
 
+@Composable
+private fun DetailScreenContent(
+    uiState: DetailContract.UiState,
+    onBack: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -74,8 +84,14 @@ fun DetailScreen(
             }
 
             DetailContract.UiState.Loading -> {
-                Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
+                }
+            }
+
+            DetailContract.UiState.Error -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Error fetching stock data")
                 }
             }
         }
@@ -228,5 +244,51 @@ private fun StatsCard(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DetailScreenContentPreview() {
+    MultiBankTheme {
+        DetailScreenContent(
+            uiState = DetailContract.UiState.Content(
+                stock = StockUiModel(
+                    symbol = "AAPL",
+                    name = "Apple Inc.",
+                    formattedPrice = "$253.12",
+                    changeValue = 2.45,
+                    changePercent = "0.98%",
+                    iconColor = Green,
+                ),
+                description = "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide.",
+                open = "$250.67",
+                high = "$255.30",
+                low = "$248.40",
+            ),
+            onBack = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DetailScreenLoadingPreview() {
+    MultiBankTheme {
+        DetailScreenContent(
+            uiState = DetailContract.UiState.Loading,
+            onBack = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DetailScreenErrorPreview() {
+    MultiBankTheme {
+        DetailScreenContent(
+            uiState = DetailContract.UiState.Error,
+            onBack = {},
+        )
     }
 }

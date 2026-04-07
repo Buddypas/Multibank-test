@@ -5,6 +5,7 @@ import me.inflowsolutions.multibank.ui.model.StockUiModel
 object DetailContract {
     sealed interface UiState {
         data object Loading : UiState
+        data object Error : UiState
         data class Content(
             val stock: StockUiModel,
             val description: String,
