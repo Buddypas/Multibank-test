@@ -10,10 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
 
-@Singleton
-class StockPriceService @Inject constructor(
-    private val webSocketConnection: WebSocketConnection,
-) {
+internal class StockPriceService(private val webSocketConnection: WebSocketConnection) {
     private var isRunning = false
 
     suspend fun start(priceProvider: (String) -> Double?) {
@@ -39,5 +36,9 @@ class StockPriceService @Inject constructor(
         val min = currentPrice * 0.95
         val max = currentPrice * 1.05
         return Math.round(Random.nextDouble(min, max) * 100.0) / 100.0
+    }
+
+    private companion object {
+
     }
 }

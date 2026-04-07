@@ -13,7 +13,6 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -23,7 +22,6 @@ import me.inflowsolutions.multibank.network.di.AppScope
 import me.inflowsolutions.multibank.network.websocket.WebSocketState.DisconnectReason
 import timber.log.Timber
 import javax.inject.Inject
-import javax.inject.Singleton
 
 // TODO: Network observation if time allows
 class WebSocketConnectionImpl @Inject constructor(
@@ -48,7 +46,7 @@ class WebSocketConnectionImpl @Inject constructor(
             }.launchIn(coroutineScope)
     }
 
-    override fun connect(onSuccess: suspend () -> Unit) {
+    override fun connect() {
         coroutineScope.launch {
             if (connectionState.value == WebSocketState.Connecting || connectionState.value == WebSocketState.Connected) {
                 return@launch
@@ -61,7 +59,6 @@ class WebSocketConnectionImpl @Inject constructor(
                         if (socket.isActive) {
                             connectionState.value = WebSocketState.Connected
                             handleIncomingMessages()
-                            onSuccess()
                         } else {
                             Timber.e("WSConnection: failed to connect: socket inactive")
                             connectionState.value = WebSocketState.Disconnected()

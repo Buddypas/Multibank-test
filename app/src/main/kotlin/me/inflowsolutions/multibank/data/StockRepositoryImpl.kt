@@ -4,12 +4,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import me.inflowsolutions.multibank.data.model.StockPriceUpdate
 import me.inflowsolutions.multibank.domain.StockRepository
@@ -26,11 +24,25 @@ import kotlin.collections.plus
 @Singleton
 class StockRepositoryImpl @Inject constructor(
     private val wsConnection: WebSocketConnection,
-    private val service: StockPriceService,
     @AppScope private val coroutineScope: CoroutineScope,
 ) : StockRepository {
+    private val service: StockPriceService by lazy {
+        StockPriceService(wsConnection)
+    }
+
     private val stocksFlow = MutableStateFlow(Stocks.all.associateBy { it.symbol })
     private var stockJob: Job? = null
+
+    init {
+        wsConnection.state.onEach { state ->
+            when (state) {
+                WebSocketState.Connected -> service.start { symbol -> stocksFlow.value[symbol]?.latestPrice }
+                is WebSocketState.Disconnected -> service.stop()
+                WebSocketState.Connecting,
+                WebSocketState.Disconnecting -> Unit
+            }
+        }.launchIn(coroutineScope)
+    }
 
     override fun observeStocks(): Flow<List<Stock>> {
         return stocksFlow.map { it.values.sortedByDescending { stock -> stock.latestPrice } }
@@ -46,21 +58,15 @@ class StockRepositoryImpl @Inject constructor(
         return wsConnection.state.map { it is WebSocketState.Connected }
     }
 
-    // TODO: Clean up
     override fun startObservingStocks() {
         if (wsConnection.isConnected() && stockJob?.isActive == true) {
             return
         }
 
-        wsConnection.connect {
-            service.start { symbol -> stocksFlow.value[symbol]?.latestPrice }
-        }
-
+        wsConnection.connect()
         stockJob?.cancel()
         stockJob = wsConnection.incomingMessageFlow
             .onEach { message ->
-                Timber.d("0--> received $message")
-
                 runCatching {
                     Json.decodeFromString<StockPriceUpdate>(message)
                 }.onFailure {
@@ -88,5 +94,9 @@ class StockRepositoryImpl @Inject constructor(
             )
             currentMap + (symbol to new)
         }
+    }
+
+    private suspend fun startService() {
+        service.start { symbol -> stocksFlow.value[symbol]?.latestPrice }
     }
 }
