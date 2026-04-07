@@ -14,27 +14,32 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.inflowsolutions.multibank.data.Stocks
+import androidx.hilt.navigation.compose.hiltViewModel
 import me.inflowsolutions.multibank.ui.icons.ArrowBack
 import me.inflowsolutions.multibank.ui.theme.Green
+import me.inflowsolutions.multibank.ui.theme.Red
 
 @Composable
-fun DetailScreen(symbol: String, onBack: () -> Unit) {
-    val stock = remember(symbol) { Stocks.all.find { it.symbol == symbol } }
-    val description = stock?.description ?: "A publicly traded company listed on major stock exchanges."
+fun DetailScreen(
+    onBack: () -> Unit,
+    viewModel: DetailViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.state.collectAsState()
 
     Column(
         modifier = Modifier
@@ -58,42 +63,59 @@ fun DetailScreen(symbol: String, onBack: () -> Unit) {
             }
             Spacer(Modifier.width(4.dp))
             Text(
-                text = symbol,
+                text = (uiState as? DetailContract.UiState.Content)?.stock?.symbol.orEmpty(),
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleLarge,
             )
         }
 
-        // Scrollable content
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            // Price section
-            PriceSection(symbol)
+        when (val state = uiState) {
+            is DetailContract.UiState.Content -> {
+                // Scrollable content
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                    // Price section
+                    PriceSection(
+                        companyName = state.stock.name,
+                        formattedPrice = state.stock.formattedPrice,
+                        changeValue = state.stock.changeValue,
+                        changePercent = state.stock.changePercent,
+                    )
+                    ChartPlaceholder()
+                    AboutCard(state.description)
+                    StatsCard()
+                }
+            }
 
-            // Chart placeholder
-            ChartPlaceholder()
-
-            // About card
-            AboutCard(description)
-
-            // Stats card
-            StatsCard()
+            DetailContract.UiState.Loading -> {
+                Box(Modifier.fillMaxSize()) {
+                    CircularProgressIndicator()
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun PriceSection(symbol: String) {
+private fun PriceSection(
+    companyName: String,
+    formattedPrice: String,
+    changeValue: Double,
+    changePercent: String?,
+) {
+    val isPositive = changeValue >= 0
+    val changeColor = if (isPositive) Green else Red
+    val arrow = if (isPositive) "▲" else "▼"
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val companyName = Stocks.all.find { it.symbol == symbol }?.name ?: symbol
         Text(
             text = companyName,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -101,7 +123,7 @@ private fun PriceSection(symbol: String) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "$247.83",
+            text = formattedPrice,
             color = MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.headlineLarge,
         )
@@ -110,28 +132,25 @@ private fun PriceSection(symbol: String) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = Green,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+            if (changePercent != null) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = changeColor,
                 ) {
-                    Text("▲", color = Color.White, fontSize = 12.sp)
-                    Text(
-                        text = "+3.42%",
-                        color = Color.White,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(arrow, color = Color.White, fontSize = 12.sp)
+                        Text(
+                            text = changePercent,
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                    }
                 }
             }
-            Text(
-                text = "+\$8.19 today",
-                color = Green,
-                style = MaterialTheme.typography.bodySmall,
-            )
         }
     }
 }
@@ -153,7 +172,28 @@ private fun ChartPlaceholder() {
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                val heights = listOf(60, 72, 55, 80, 68, 90, 75, 95, 82, 100, 88, 110, 92, 105, 98, 115, 108, 120, 105, 125)
+                val heights = listOf(
+                    60,
+                    72,
+                    55,
+                    80,
+                    68,
+                    90,
+                    75,
+                    95,
+                    82,
+                    100,
+                    88,
+                    110,
+                    92,
+                    105,
+                    98,
+                    115,
+                    108,
+                    120,
+                    105,
+                    125
+                )
                 heights.forEach { h ->
                     Box(
                         modifier = Modifier

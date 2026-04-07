@@ -1,0 +1,14 @@
+package me.inflowsolutions.multibank.ui.screens.detail
+
+import me.inflowsolutions.multibank.ui.model.StockUiModel
+
+object DetailContract {
+    sealed interface UiState {
+        data object Loading : UiState
+        data class Content(val stock: StockUiModel, val description: String) : UiState
+    }
+
+    sealed interface UiEvent
+
+    sealed interface UiEffect
+}

@@ -16,14 +16,14 @@ class StockPriceService @Inject constructor(
 ) {
     private var isRunning = false
 
-    suspend fun start() {
+    suspend fun start(priceProvider: (String) -> Double?) {
         if(isRunning) return
-
         isRunning = true
 
         while(currentCoroutineContext().isActive && isRunning) {
             for (symbol in Stocks.all.map { it.symbol }) {
-                val newPrice = generateNewPrice()
+                val currentPrice = priceProvider(symbol) ?: continue
+                val newPrice = generateNewPrice(currentPrice)
                 val update = StockPriceUpdate(symbol, newPrice)
                 webSocketConnection.sendRawMessage(Json.encodeToString(update))
             }
@@ -35,7 +35,9 @@ class StockPriceService @Inject constructor(
         isRunning = false
     }
 
-    private fun generateNewPrice(): Double {
-        return Random.nextDouble(50.0, 500.0)
+    private fun generateNewPrice(currentPrice: Double): Double {
+        val min = currentPrice * 0.95
+        val max = currentPrice * 1.05
+        return Math.round(Random.nextDouble(min, max) * 100.0) / 100.0
     }
 }

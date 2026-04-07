@@ -47,7 +47,9 @@ class StockRepositoryImpl @Inject constructor(
             return
         }
 
-        wsConnection.connect { service.start() }
+        wsConnection.connect {
+            service.start { symbol -> stocksFlow.value[symbol]?.latestPrice }
+        }
 
         stockJob?.cancel()
         stockJob = wsConnection.incomingMessageFlow
