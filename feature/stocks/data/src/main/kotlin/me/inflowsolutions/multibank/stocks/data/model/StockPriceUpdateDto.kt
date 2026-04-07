@@ -1,9 +1,9 @@
-package me.inflowsolutions.multibank.data.model
+package me.inflowsolutions.multibank.stocks.data.model
 
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class StockPriceUpdate(
+data class StockPriceUpdateDto(
     val symbol: String,
     val price: Double,
 )

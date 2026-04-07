@@ -1,4 +1,4 @@
-package me.inflowsolutions.multibank.domain.model
+package me.inflowsolutions.multibank.stocks.domain.model
 
 data class Stock(
     val symbol: String,

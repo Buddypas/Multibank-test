@@ -8,9 +8,8 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import me.inflowsolutions.multibank.domain.StockRepository
 import me.inflowsolutions.multibank.mvi.MviViewModel
-import me.inflowsolutions.multibank.ui.common.CommonStockUiMapper
+import me.inflowsolutions.multibank.stocks.domain.StockRepository
 import me.inflowsolutions.multibank.ui.navigation.Route
 import me.inflowsolutions.multibank.ui.screens.detail.DetailContract.UiEffect
 import me.inflowsolutions.multibank.ui.screens.detail.DetailContract.UiEvent

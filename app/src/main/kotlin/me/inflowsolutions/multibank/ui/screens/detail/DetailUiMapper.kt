@@ -1,6 +1,6 @@
 package me.inflowsolutions.multibank.ui.screens.detail
 
-import me.inflowsolutions.multibank.domain.model.Stock
+import me.inflowsolutions.multibank.stocks.domain.model.Stock
 import me.inflowsolutions.multibank.ui.common.CommonStockUiMapper
 import me.inflowsolutions.multibank.ui.common.PriceFormatter
 import javax.inject.Inject

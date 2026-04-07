@@ -32,3 +32,6 @@ include(":core:network")
 include(":core:preferences:domain")
 include(":core:preferences:data")
 include(":core:kotlin")
+
+include(":feature:stocks:domain")
+include(":feature:stocks:data")

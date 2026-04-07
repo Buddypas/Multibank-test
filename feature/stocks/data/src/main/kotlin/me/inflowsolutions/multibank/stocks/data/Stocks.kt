@@ -1,6 +1,6 @@
-package me.inflowsolutions.multibank.data
+package me.inflowsolutions.multibank.stocks.data
 
-import me.inflowsolutions.multibank.domain.model.Stock
+import me.inflowsolutions.multibank.stocks.domain.model.Stock
 
 object Stocks {
     val all: List<Stock> = listOf(

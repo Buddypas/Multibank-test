@@ -50,6 +50,9 @@ dependencies {
     implementation(projects.core.preferences.data)
     implementation(projects.core.preferences.domain)
 
+    implementation(projects.feature.stocks.data)
+    implementation(projects.feature.stocks.domain)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

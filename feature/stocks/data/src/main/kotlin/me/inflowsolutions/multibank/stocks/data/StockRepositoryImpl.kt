@@ -1,4 +1,4 @@
-package me.inflowsolutions.multibank.data
+package me.inflowsolutions.multibank.stocks.data
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -9,16 +9,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
-import me.inflowsolutions.multibank.data.model.StockPriceUpdate
-import me.inflowsolutions.multibank.domain.StockRepository
-import me.inflowsolutions.multibank.domain.model.Stock
 import me.inflowsolutions.multibank.network.di.AppScope
 import me.inflowsolutions.multibank.network.websocket.WebSocketConnection
 import me.inflowsolutions.multibank.network.websocket.WebSocketState
+import me.inflowsolutions.multibank.stocks.data.model.StockPriceUpdateDto
+import me.inflowsolutions.multibank.stocks.domain.StockRepository
+import me.inflowsolutions.multibank.stocks.domain.model.Stock
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.collections.plus
 
 // TODO: Observable in-memory cache
 @Singleton
@@ -36,7 +35,7 @@ class StockRepositoryImpl @Inject constructor(
     init {
         wsConnection.state.onEach { state ->
             when (state) {
-                WebSocketState.Connected -> service.start { symbol -> stocksFlow.value[symbol]?.latestPrice }
+                WebSocketState.Connected -> startService()
                 is WebSocketState.Disconnected -> service.stop()
                 WebSocketState.Connecting,
                 WebSocketState.Disconnecting -> Unit
@@ -68,7 +67,7 @@ class StockRepositoryImpl @Inject constructor(
         stockJob = wsConnection.incomingMessageFlow
             .onEach { message ->
                 runCatching {
-                    Json.decodeFromString<StockPriceUpdate>(message)
+                    Json.decodeFromString<StockPriceUpdateDto>(message)
                 }.onFailure {
                     Timber.e(it, "Failed to parse incoming message")
                 }.getOrNull()?.let { update ->
