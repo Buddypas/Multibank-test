@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 import me.inflowsolutions.multibank.ui.icons.ArrowBack
 import me.inflowsolutions.multibank.ui.theme.Green
@@ -42,7 +43,7 @@ fun DetailScreen(
     onBack: () -> Unit,
     viewModel: DetailViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.state.collectAsState()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
     DetailScreenContent(uiState = uiState, onBack = onBack)
 }
 

@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import me.inflowsolutions.multibank.network.di.AppScope
+import me.inflowsolutions.multibank.kotlin.AppScope
 import me.inflowsolutions.multibank.network.websocket.WebSocketState.DisconnectReason
 import timber.log.Timber
 import javax.inject.Inject

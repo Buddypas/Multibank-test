@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 import me.inflowsolutions.multibank.ui.screens.feed.components.ThemePreferencesSheet
@@ -56,7 +57,7 @@ fun FeedScreen(
     onSymbolClick: (String) -> Unit,
 ) {
     val viewModel = hiltViewModel<FeedViewModel>()
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     var showThemeSheet by remember { mutableStateOf(false) }
 
     if (showThemeSheet) {

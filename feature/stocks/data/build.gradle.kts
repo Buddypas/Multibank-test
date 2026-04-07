@@ -15,6 +15,7 @@ android {
 dependencies {
     implementation(projects.feature.stocks.domain)
     implementation(projects.core.network)
+    implementation(projects.core.kotlin)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.timber)

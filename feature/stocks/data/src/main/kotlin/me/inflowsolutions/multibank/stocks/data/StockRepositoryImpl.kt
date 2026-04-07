@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import me.inflowsolutions.multibank.network.di.AppScope
+import me.inflowsolutions.multibank.kotlin.AppScope
 import me.inflowsolutions.multibank.network.websocket.WebSocketConnection
 import me.inflowsolutions.multibank.network.websocket.WebSocketState
 import me.inflowsolutions.multibank.stocks.data.model.StockPriceUpdateDto
