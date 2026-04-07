@@ -2,10 +2,12 @@ package me.inflowsolutions.multibank.ui.screens.detail
 
 import me.inflowsolutions.multibank.domain.model.Stock
 import me.inflowsolutions.multibank.ui.common.CommonStockUiMapper
+import me.inflowsolutions.multibank.ui.common.PriceFormatter
 import javax.inject.Inject
 
 class DetailUiMapper @Inject constructor(
     private val stockUiMapper: CommonStockUiMapper,
+    private val priceFormatter: PriceFormatter,
 ) {
     operator fun invoke(stock: Stock?): DetailContract.UiState {
         if (stock == null) return DetailContract.UiState.Loading
@@ -15,9 +17,9 @@ class DetailUiMapper @Inject constructor(
         return DetailContract.UiState.Content(
             stock = stockUiMapper(stock),
             description = stock.description,
-            open = stock.priceHistory.firstOrNull()?.let { "$%.2f".format(it) } ?: "-.--",
-            high = "$%.2f".format(allPrices.max()),
-            low = "$%.2f".format(allPrices.min()),
+            open = stock.priceHistory.firstOrNull()?.let { priceFormatter.format(it) } ?: "-.--",
+            high = priceFormatter.format(allPrices.max()),
+            low = priceFormatter.format(allPrices.min()),
         )
     }
 }

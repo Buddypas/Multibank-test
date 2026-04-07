@@ -24,7 +24,7 @@ internal class StockPriceService(private val webSocketConnection: WebSocketConne
                 val update = StockPriceUpdate(symbol, newPrice)
                 webSocketConnection.sendRawMessage(Json.encodeToString(update))
             }
-            delay(5000) // TODO: Change to 2s
+            delay(PriceUpdatePeriod)
         }
     }
 
@@ -39,6 +39,6 @@ internal class StockPriceService(private val webSocketConnection: WebSocketConne
     }
 
     private companion object {
-
+        const val PriceUpdatePeriod = 2000L
     }
 }

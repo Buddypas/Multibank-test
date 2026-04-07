@@ -6,7 +6,9 @@ import me.inflowsolutions.multibank.ui.model.StockUiModel
 import javax.inject.Inject
 import kotlin.math.abs
 
-class CommonStockUiMapper @Inject constructor() {
+class CommonStockUiMapper @Inject constructor(
+    private val priceFormatter: PriceFormatter,
+) {
     operator fun invoke(stock: Stock): StockUiModel {
         val previousPrice = stock.previousPrice
 
@@ -18,11 +20,10 @@ class CommonStockUiMapper @Inject constructor() {
 
         val iconColor = IconColors[abs(stock.symbol.hashCode()) % IconColors.size]
 
-        // TODO: Add better price formatting
         return StockUiModel(
             symbol = stock.symbol,
             name = stock.name,
-            formattedPrice = "$%.2f".format(stock.latestPrice),
+            formattedPrice = priceFormatter.format(stock.latestPrice),
             changeValue = changeValue,
             changePercent = formattedChangePercent,
             iconColor = iconColor,
