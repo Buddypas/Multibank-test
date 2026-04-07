@@ -13,6 +13,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -76,6 +77,7 @@ class WebSocketConnectionImpl @Inject constructor(
             if (connectionState.value is WebSocketState.Disconnected || connectionState.value == WebSocketState.Disconnecting) {
                 return@launch
             }
+
             connectionState.value = WebSocketState.Disconnecting
             val reasonCode = if (exception == null) {
                 CloseReason.Codes.NORMAL
@@ -102,10 +104,15 @@ class WebSocketConnectionImpl @Inject constructor(
             Timber.e("WSConnection: cannot send message when socket is not connected")
             return
         }
-        Timber.d("WSConnection: sending $message")
-        session?.send(Frame.Text(message))
+        runCatching {
+            Timber.d("WSConnection: sending $message")
+            session?.send(Frame.Text(message))
+        }.onFailure { ex ->
+            Timber.e("WSConnection: failed to send message: ${ex.stackTraceToString()}")
+            disconnect(ex)
+        }
     }
-    // TODO: Try catch
+
     private fun handleIncomingMessages() {
         session
             ?.incoming
@@ -129,6 +136,11 @@ class WebSocketConnectionImpl @Inject constructor(
                         Timber.d("WSConnection: incoming $message}")
                     }
                 }
-            }?.launchIn(coroutineScope)
+            }
+            ?.catch { ex ->
+                Timber.e("WSConnection: incoming stream failed: ${ex.stackTraceToString()}")
+                disconnect(ex)
+            }
+            ?.launchIn(coroutineScope)
     }
 }
