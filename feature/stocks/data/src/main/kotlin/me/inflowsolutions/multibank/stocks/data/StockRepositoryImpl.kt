@@ -3,15 +3,14 @@ package me.inflowsolutions.multibank.stocks.data
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import me.inflowsolutions.multibank.kotlin.AppScope
+import me.inflowsolutions.multibank.kotlin.ObservableCache
 import me.inflowsolutions.multibank.network.websocket.WebSocketConnection
 import me.inflowsolutions.multibank.network.websocket.WebSocketState
 import me.inflowsolutions.multibank.stocks.data.model.StockPriceUpdateDto
@@ -21,7 +20,6 @@ import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
-// TODO: Observable in-memory cache
 @Singleton
 class StockRepositoryImpl @Inject constructor(
     private val wsConnection: WebSocketConnection,
@@ -32,7 +30,7 @@ class StockRepositoryImpl @Inject constructor(
         StockPriceService(wsConnection, json)
     }
 
-    private val stocksFlow = MutableStateFlow(Stocks.all.associateBy { it.symbol })
+    private val cache = ObservableCache(Stocks.all.associateBy { it.symbol })
     private var stockJob: Job? = null
     private var serviceJob: Job? = null
 
@@ -48,11 +46,11 @@ class StockRepositoryImpl @Inject constructor(
     }
 
     override fun observeStocks(): Flow<List<Stock>> {
-        return stocksFlow.map { it.values.sortedByDescending { stock -> stock.latestPrice } }
+        return cache.observeAll().map { it.values.sortedByDescending { stock -> stock.latestPrice } }
     }
 
     override fun observeStock(symbol: String): Flow<Stock?> {
-        return stocksFlow.map { stockMap -> stockMap[symbol] }
+        return cache.observe(symbol)
     }
 
     override fun observeIsConnected(): Flow<Boolean> {
@@ -86,14 +84,11 @@ class StockRepositoryImpl @Inject constructor(
     }
 
     private fun updatePrice(symbol: String, newPrice: Double) {
-        stocksFlow.update { currentMap ->
-            val existing = currentMap[symbol] ?: return@update currentMap
-
-            val new = existing.copy(
+        cache.update(symbol) { existing ->
+            existing.copy(
                 priceHistory = (existing.priceHistory + existing.latestPrice).takeLast(MaxHistorySize),
                 latestPrice = newPrice
             )
-            currentMap + (symbol to new)
         }
     }
 
@@ -102,7 +97,7 @@ class StockRepositoryImpl @Inject constructor(
 
         serviceJob = coroutineScope.launch {
             while (isActive) {
-                service.sendPriceUpdates { symbol -> stocksFlow.value[symbol]?.latestPrice }
+                service.sendPriceUpdates { symbol -> cache.get(symbol)?.latestPrice }
             }
         }
     }
