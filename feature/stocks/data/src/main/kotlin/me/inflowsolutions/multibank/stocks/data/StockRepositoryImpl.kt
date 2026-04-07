@@ -26,11 +26,11 @@ class StockRepositoryImpl @Inject constructor(
     @AppScope private val coroutineScope: CoroutineScope,
     private val json: Json,
 ) : StockRepository {
+    private val cache = ObservableCache(Stocks.all.associateBy { it.symbol })
     private val service: StockPriceService by lazy {
         StockPriceService(wsConnection, json)
     }
 
-    private val cache = ObservableCache(Stocks.all.associateBy { it.symbol })
     private var stockJob: Job? = null
     private var serviceJob: Job? = null
 
@@ -46,7 +46,8 @@ class StockRepositoryImpl @Inject constructor(
     }
 
     override fun observeStocks(): Flow<List<Stock>> {
-        return cache.observeAll().map { it.values.sortedByDescending { stock -> stock.latestPrice } }
+        return cache.observeAll()
+            .map { it.values.sortedByDescending { stock -> stock.latestPrice } }
     }
 
     override fun observeStock(symbol: String): Flow<Stock?> {
@@ -62,7 +63,7 @@ class StockRepositoryImpl @Inject constructor(
             return
         }
 
-        wsConnection.connect()
+        wsConnection.triggerConnect()
         stockJob?.cancel()
         stockJob = wsConnection.incomingMessageFlow
             .onEach { message ->
@@ -78,7 +79,7 @@ class StockRepositoryImpl @Inject constructor(
 
     override fun stopObservingStocks() {
         stopPriceService()
-        wsConnection.disconnect()
+        wsConnection.triggerDisconnect()
         stockJob?.cancel()
         stockJob = null
     }
@@ -86,7 +87,9 @@ class StockRepositoryImpl @Inject constructor(
     private fun updatePrice(symbol: String, newPrice: Double) {
         cache.update(symbol) { existing ->
             existing.copy(
-                priceHistory = (existing.priceHistory + existing.latestPrice).takeLast(MaxHistorySize),
+                priceHistory = (existing.priceHistory + existing.latestPrice).takeLast(
+                    MaxHistorySize
+                ),
                 latestPrice = newPrice
             )
         }

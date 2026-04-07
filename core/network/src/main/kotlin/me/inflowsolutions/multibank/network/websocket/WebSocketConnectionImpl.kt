@@ -18,9 +18,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import me.inflowsolutions.multibank.kotlin.AppScope
-import me.inflowsolutions.multibank.network.websocket.WebSocketState.DisconnectReason
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -30,8 +28,10 @@ class WebSocketConnectionImpl @Inject constructor(
 ) : WebSocketConnection {
     private var session: DefaultClientWebSocketSession? = null
 
-    private val connectionState = MutableStateFlow<WebSocketState>(WebSocketState.Disconnected())
-    override val state: StateFlow<WebSocketState> = connectionState
+    private val shouldConnect = MutableStateFlow(false)
+
+    private val _state = MutableStateFlow<WebSocketState>(WebSocketState.Disconnected)
+    override val state: StateFlow<WebSocketState> = _state
 
     override val incomingMessageFlow = MutableSharedFlow<String>(
         replay = 1,
@@ -40,76 +40,79 @@ class WebSocketConnectionImpl @Inject constructor(
     )
 
     init {
-        connectionState
-            .onEach {
-                Timber.i("WSConnection: state - $it")
+        shouldConnect
+            .onEach { shouldBeConnected ->
+                if (shouldBeConnected && isDisconnected()) {
+                    connect()
+                } else if (!shouldBeConnected && isConnected()) {
+                    disconnect()
+                }
             }.launchIn(coroutineScope)
     }
 
-    override fun connect() {
-        coroutineScope.launch {
-            if (connectionState.value == WebSocketState.Connecting || connectionState.value == WebSocketState.Connected) {
-                return@launch
-            }
-            connectionState.value = WebSocketState.Connecting
-            runCatching {
-                httpClient.webSocketSession("wss://echo.websocket.org")
-                    .also { session = it }
-                    .let { socket ->
-                        if (socket.isActive) {
-                            connectionState.value = WebSocketState.Connected
-                            handleIncomingMessages()
-                        } else {
-                            Timber.e("WSConnection: failed to connect: socket inactive")
-                            connectionState.value = WebSocketState.Disconnected()
-                        }
+    private suspend fun connect() {
+        if (_state.value == WebSocketState.Connecting || isConnected()) {
+            return
+        }
+
+        _state.value = WebSocketState.Connecting
+        runCatching {
+            httpClient.webSocketSession("wss://echo.websocket.org")
+                .also { session = it }
+                .let { socket ->
+                    if (socket.isActive) {
+                        _state.value = WebSocketState.Connected
+                        handleIncomingMessages()
+                    } else {
+                        Timber.e("WSConnection: failed to connect: socket inactive")
+                        _state.value = WebSocketState.Disconnected
                     }
-            }.onFailure { ex ->
-                Timber.e("WSConnection: failed to connect: ${ex.stackTraceToString()}")
-                connectionState.value = WebSocketState.Disconnected(DisconnectReason.Error(ex))
-                // TODO: Reconnect
-            }
+                }
+        }.onFailure { ex ->
+            Timber.e("WSConnection: failed to connect: ${ex.stackTraceToString()}")
+            _state.value = WebSocketState.Disconnected
+            disconnect()
+            reconnectIfNeeded()
         }
     }
 
-    override fun disconnect(exception: Throwable?) {
-        coroutineScope.launch {
-            if (connectionState.value is WebSocketState.Disconnected || connectionState.value == WebSocketState.Disconnecting) {
-                return@launch
-            }
-
-            connectionState.value = WebSocketState.Disconnecting
-            val reasonCode = if (exception == null) {
-                CloseReason.Codes.NORMAL
-            } else {
-                CloseReason.Codes.INTERNAL_ERROR
-            }
-
-            session?.close(CloseReason(code = reasonCode, message = exception?.message.orEmpty()))
-            val disconnectReason = if (exception == null) {
-                DisconnectReason.Manual
-            } else {
-                DisconnectReason.Error(exception)
-            }
-            connectionState.value = WebSocketState.Disconnected(disconnectReason)
+    private suspend fun disconnect() {
+        if (_state.value == WebSocketState.Disconnecting || isDisconnected()) {
+            return
         }
+
+        _state.value = WebSocketState.Disconnecting
+        session?.close(CloseReason(code = CloseReason.Codes.NORMAL, message = "Normal closure"))
+        _state.value = WebSocketState.Disconnected
+        session = null
     }
 
-    override fun isConnected(): Boolean {
-        return connectionState.value is WebSocketState.Connected
+    override fun triggerConnect() {
+        if (isConnected()) return
+
+        shouldConnect.value = true
     }
+
+    override fun triggerDisconnect() {
+        if (isDisconnected()) return
+
+        shouldConnect.value = false
+    }
+
+    override fun isConnected() = _state.value is WebSocketState.Connected
+    override fun isDisconnected() = _state.value is WebSocketState.Disconnected
 
     override suspend fun sendRawMessage(message: String) {
         if (!isConnected()) {
             Timber.e("WSConnection: cannot send message when socket is not connected")
             return
         }
+        
         runCatching {
-            Timber.d("WSConnection: sending $message")
+            Timber.i("WSConnection: sending $message")
             session?.send(Frame.Text(message))
         }.onFailure { ex ->
             Timber.e("WSConnection: failed to send message: ${ex.stackTraceToString()}")
-            disconnect(ex)
         }
     }
 
@@ -122,25 +125,30 @@ class WebSocketConnectionImpl @Inject constructor(
                     is Frame.Close -> {
                         Timber.e("WSConnection: closed by server - ${message.readReason()}}")
                         session = null
-                        connectionState.value =
-                            WebSocketState.Disconnected(DisconnectReason.ServerClosed)
-                        // TODO: Check if reconnection needed
+                        _state.value = WebSocketState.Disconnected
+                        reconnectIfNeeded()
                     }
 
                     is Frame.Text -> {
-                        Timber.d("WSConnection: server sent $message}")
+                        Timber.i("WSConnection: server sent $message}")
                         incomingMessageFlow.emit(message.readText())
                     }
 
                     else -> {
-                        Timber.d("WSConnection: incoming $message}")
+                        Timber.i("WSConnection: incoming $message}")
                     }
                 }
             }
             ?.catch { ex ->
                 Timber.e("WSConnection: incoming stream failed: ${ex.stackTraceToString()}")
-                disconnect(ex)
+                triggerDisconnect()
             }
             ?.launchIn(coroutineScope)
+    }
+
+    private fun reconnectIfNeeded() {
+        if(shouldConnect.value) {
+            // TODO: Reconnect
+        }
     }
 }
