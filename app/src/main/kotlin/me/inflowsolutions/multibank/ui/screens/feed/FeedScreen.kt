@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -78,14 +79,25 @@ fun FeedScreen(
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+        val listState = rememberLazyListState()
+
+        LaunchedEffect(state.stocks) {
+            listState.scrollToItem(
+                listState.firstVisibleItemIndex,
+                listState.firstVisibleItemScrollOffset,
+            )
+        }
+
         LazyColumn(
+            state = listState,
             contentPadding = innerPadding,
             modifier = Modifier.fillMaxSize(),
         ) {
-            items(state.stocks) { stock ->
+            items(state.stocks, key = { it.symbol }) { stock ->
                 StockView(
                     stock = stock,
                     onClick = { onSymbolClick(stock.symbol) },
+                    modifier = Modifier.animateItem(),
                 )
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant,
@@ -149,9 +161,10 @@ private fun TopBar(
 private fun StockView(
     stock: StockUiModel,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
