@@ -25,18 +25,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 import me.inflowsolutions.multibank.ui.icons.ArrowBack
-import me.inflowsolutions.multibank.ui.theme.Green
 import me.inflowsolutions.multibank.ui.theme.MultiBankTheme
-import me.inflowsolutions.multibank.ui.theme.Red
+import me.inflowsolutions.multibank.ui.theme.extendedColors
 
 @Composable
 fun DetailScreen(
@@ -135,7 +131,8 @@ private fun PriceSection(
     changePercent: String?,
 ) {
     val isPositive = changeValue >= 0
-    val changeColor = if (isPositive) Green else Red
+    val changeColor = if (isPositive) MaterialTheme.extendedColors.positive else MaterialTheme.extendedColors.negative
+    val onChangeColor = if (isPositive) MaterialTheme.extendedColors.onPositive else MaterialTheme.extendedColors.onNegative
     val arrow = if (isPositive) "▲" else "▼"
 
     Column(
@@ -168,11 +165,11 @@ private fun PriceSection(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text(arrow, color = Color.White, fontSize = 12.sp)
+                        Text(arrow, color = onChangeColor, style = MaterialTheme.typography.labelMedium)
                         Text(
                             text = changePercent,
-                            color = Color.White,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = onChangeColor,
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -240,7 +237,7 @@ private fun StatsCard(
                     Text(
                         text = value,
                         color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
             }
@@ -260,7 +257,7 @@ private fun DetailScreenContentPreview() {
                     formattedPrice = "$253.12",
                     changeValue = 2.45,
                     changePercent = "0.98%",
-                    iconColor = Green,
+                    iconColor = MaterialTheme.extendedColors.positive,
                 ),
                 description = "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide.",
                 open = "$250.67",

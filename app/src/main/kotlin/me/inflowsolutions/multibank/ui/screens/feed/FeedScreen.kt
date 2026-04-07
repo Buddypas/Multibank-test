@@ -44,14 +44,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import me.inflowsolutions.multibank.stocks.presentation.model.StockUiModel
 import me.inflowsolutions.multibank.ui.screens.feed.components.ThemePreferencesSheet
-import me.inflowsolutions.multibank.ui.theme.Green
-import me.inflowsolutions.multibank.ui.theme.Red
+import me.inflowsolutions.multibank.ui.theme.extendedColors
 
 @Composable
 fun FeedScreen(
@@ -134,7 +132,7 @@ private fun TopBar(
         Spacer(Modifier.width(4.dp))
 
         val text = if (isConnected) "Stop" else "Start"
-        val bgColor = if (isConnected) Red else Green
+        val bgColor = if (isConnected) MaterialTheme.extendedColors.negative else MaterialTheme.extendedColors.positive
 
         OutlinedButton(
             onClick = onToggle,
@@ -143,7 +141,7 @@ private fun TopBar(
         ) {
             Text(
                 text = text,
-                color = Color.White,
+                color = if (isConnected) MaterialTheme.extendedColors.onNegative else MaterialTheme.extendedColors.onPositive,
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -177,10 +175,10 @@ private fun StockValueView(stock: StockUiModel) {
         stock.changePercent?.let { changePercent ->
             Spacer(Modifier.height(4.dp))
 
-            val badgeBg = when {
-                stock.changeValue > 0 -> Green
-                stock.changeValue < 0 -> Red
-                else -> MaterialTheme.colorScheme.surfaceVariant
+            val (badgeBg, badgeFg) = when {
+                stock.changeValue > 0 -> MaterialTheme.extendedColors.positive to MaterialTheme.extendedColors.onPositive
+                stock.changeValue < 0 -> MaterialTheme.extendedColors.negative to MaterialTheme.extendedColors.onNegative
+                else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
             }
 
             Surface(
@@ -193,12 +191,12 @@ private fun StockValueView(stock: StockUiModel) {
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     when {
-                        stock.changeValue > 0 -> Text("▲", color = Color.White, fontSize = 10.sp)
-                        stock.changeValue < 0 -> Text("▼", color = Color.White, fontSize = 10.sp)
+                        stock.changeValue > 0 -> Text("▲", color = badgeFg, style = MaterialTheme.typography.labelSmall)
+                        stock.changeValue < 0 -> Text("▼", color = badgeFg, style = MaterialTheme.typography.labelSmall)
                     }
                     Text(
                         text = changePercent,
-                        color = Color.White,
+                        color = badgeFg,
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
@@ -210,6 +208,8 @@ private fun StockValueView(stock: StockUiModel) {
 @Composable
 private fun StockPriceView(formattedPrice: String, changeValue: Double) {
     val defaultTextColor = MaterialTheme.colorScheme.onBackground
+    val positiveColor = MaterialTheme.extendedColors.positive
+    val negativeColor = MaterialTheme.extendedColors.negative
     val animatedTextColor = remember(defaultTextColor) { Animatable(defaultTextColor) }
     var isInitialComposition by remember { mutableStateOf(true) }
 
@@ -220,8 +220,8 @@ private fun StockPriceView(formattedPrice: String, changeValue: Double) {
         }
 
         val targetColor = when {
-            changeValue > 0 -> Green
-            changeValue < 0 -> Red
+            changeValue > 0 -> positiveColor
+            changeValue < 0 -> negativeColor
             else -> defaultTextColor
         }
 
