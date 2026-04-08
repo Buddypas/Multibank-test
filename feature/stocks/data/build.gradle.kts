@@ -17,7 +17,6 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.core.kotlin)
 
-    implementation(libs.androidx.core.ktx)
     implementation(libs.timber)
     implementation(libs.hilt.android)
     implementation(libs.kotlinx.serialization.json)

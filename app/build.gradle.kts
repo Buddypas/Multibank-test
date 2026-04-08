@@ -17,8 +17,8 @@ android {
     // TODO: values from libs
     defaultConfig {
         applicationId = "me.inflowsolutions.multibank"
-        minSdk = 24
-        targetSdk = 36
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
 

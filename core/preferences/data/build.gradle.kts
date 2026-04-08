@@ -1,6 +1,5 @@
 plugins {
     id("multibank-android-library")
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
@@ -16,7 +15,6 @@ dependencies {
     implementation(projects.core.preferences.domain)
 
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.core.ktx)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }
